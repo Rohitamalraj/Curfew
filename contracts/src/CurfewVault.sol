@@ -92,6 +92,7 @@ contract CurfewVault {
     error PriceDeviation(uint256 bps);
     error CapExceeded(uint256 value, uint256 cap);
     error NotPoolToken();
+    error ExposureIncreased(uint256 before, uint256 afterValue);
 
     modifier onlyAccount() {
         if (msg.sender != account) revert NotAccount();
@@ -141,15 +142,10 @@ contract CurfewVault {
         if (newUpper - newLower > registry.get(tickerNode).maxWidthTicks) revert TooWide();
 
         (int24 oldL, int24 oldU) = (tickLower, tickUpper);
-        _exitAll();
-
-        uint256 b0 = token0.balanceOf(address(this));
-        uint256 b1 = token1.balanceOf(address(this));
-        (uint160 sqrtP,,,) = poolManager.getSlot0(poolId);
-        uint128 liq = LiquidityAmounts.getLiquidityForAmounts(
-            sqrtP, TickMath.getSqrtPriceAtTick(newLower), TickMath.getSqrtPriceAtTick(newUpper), b0, b1
-        );
-        _mint(newLower, newUpper, liq, b0, b1);
+        uint256 valueBefore = positionValueQuote();
+        _reMintFreed(newLower, newUpper);
+        uint256 valueAfter = positionValueQuote();
+        if (valueAfter > valueBefore + 1) revert ExposureIncreased(valueBefore, valueAfter);
         lastDeRiskAt = uint64(block.timestamp);
         emit Widened(tickerNode, oldL, oldU, newLower, newUpper, reasonHash);
     }
@@ -278,6 +274,21 @@ contract CurfewVault {
         if (value > cap) revert CapExceeded(value, cap);
 
         emit Redeployed(tickerNode, liquidity, lower, upper, value, large, reasonHash);
+    }
+
+    /// @dev Exit the position and re-mint ONLY what it released into [lower, upper]. Idle vault tokens are never
+    ///      added by a risk-reducing call (that would be a redeploy without the mandate, cooldown or cap checks).
+    function _reMintFreed(int24 lower, int24 upper) internal {
+        uint256 before0 = token0.balanceOf(address(this));
+        uint256 before1 = token1.balanceOf(address(this));
+        _exitAll();
+        uint256 freed0 = token0.balanceOf(address(this)) - before0;
+        uint256 freed1 = token1.balanceOf(address(this)) - before1;
+        (uint160 sqrtP,,,) = poolManager.getSlot0(poolId);
+        uint128 liq = LiquidityAmounts.getLiquidityForAmounts(
+            sqrtP, TickMath.getSqrtPriceAtTick(lower), TickMath.getSqrtPriceAtTick(upper), freed0, freed1
+        );
+        if (liq > 0) _mint(lower, upper, liq, freed0, freed1);
     }
 
     /// @dev Burn the whole position (removes liquidity + collects fees) into the vault.

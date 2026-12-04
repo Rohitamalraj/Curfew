@@ -265,4 +265,28 @@ contract CurfewVaultTest is PosmTestSetup {
         vm.expectRevert(CurfewVault.NotPoolToken.selector);
         new CurfewVault(account, reg, node, lpm, permit2, pkey, IERC20(address(0xBEEF)), reporter);
     }
+
+    /// Regression: widen is risk-reducing, so it must re-mint only the tokens the old position released and
+    /// never pull in idle vault funds (found live on Robinhood testnet: widen+pull left the position ~as large).
+    function test_widen_neverAddsIdleFunds() public {
+        // setUp: 100e18 liquidity in the position, the rest of the 100e18/100e18 deposit idle in the vault.
+        uint256 idle0 = IERC20(Currency.unwrap(currency0)).balanceOf(address(vault));
+        assertGt(idle0, 50e18);
+        uint256 before = vault.positionValueQuote();
+
+        vm.prank(account);
+        vault.widen(-3000, 3000, "pre-event");
+
+        assertLe(vault.positionValueQuote(), before + 1);
+        assertGe(IERC20(Currency.unwrap(currency0)).balanceOf(address(vault)), idle0 - 1);
+    }
+
+    function test_widenThenPull_reducesExposure() public {
+        uint256 before = vault.positionValueQuote();
+        vm.startPrank(account);
+        vault.widen(-3000, 3000, "");
+        vault.pull(6000, "");
+        vm.stopPrank();
+        assertLe(vault.positionValueQuote(), before * 41 / 100);
+    }
 }
