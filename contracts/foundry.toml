@@ -22,6 +22,7 @@ compilation_restrictions = [
   { paths = "lib/v4-periphery/src/PositionManager.sol", via_ir = true },
   { paths = "lib/v4-periphery/src/PositionDescriptor.sol", via_ir = true },
   { paths = "script/DeployVaults.s.sol", via_ir = true },
+  { paths = "src/ccip/CurfewMandateBeacon.sol", via_ir = true },
 ]
 
 [rpc_endpoints]
