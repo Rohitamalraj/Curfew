@@ -10,6 +10,7 @@ import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
 import {PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
 import {PositionConfig} from "v4-periphery/test/shared/PositionConfig.sol";
+import {FullMath} from "@uniswap/v4-core/src/libraries/FullMath.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {CurfewVault} from "../src/CurfewVault.sol";
 import {CurfewMandateRegistry} from "../src/CurfewMandateRegistry.sol";
@@ -50,7 +51,7 @@ contract CurfewVaultTest is PosmTestSetup {
         vm.prank(ccip);
         reg.ccipWrite(node, _mandate());
 
-        vault = new CurfewVault(account, reg, node, lpm, permit2, pkey, reporter);
+        vault = new CurfewVault(account, reg, node, lpm, permit2, pkey, IERC20(Currency.unwrap(currency1)), reporter);
         IERC20(Currency.unwrap(currency0)).transfer(address(vault), 100e18);
         IERC20(Currency.unwrap(currency1)).transfer(address(vault), 100e18);
 
@@ -223,5 +224,45 @@ contract CurfewVaultTest is PosmTestSetup {
         vm.prank(account);
         vm.expectRevert(CurfewVault.NotReporter.selector);
         vault.postReferencePrice(SQRT_1_1);
+    }
+
+    /// Regression: caps must be measured in the quote token even when it sorts to currency0
+    /// (on Robinhood testnet tUSDC sorts below TSLA, so the TSLA pool has quote = currency0).
+    function test_valueInQuote_whenQuoteIsCurrency0() public {
+        vm.prank(account);
+        vault.emergencyPull("");
+        // Move the pool to ~ price 2 (token1 per token0) so the two denominations differ.
+        swap(pkey, false, -1e18, ""); // sell token1 for token0 -> price of token0 rises
+        (uint160 s,,,) = manager.getSlot0(pkey.toId());
+
+        CurfewVault v0 = new CurfewVault(account, reg, node, lpm, permit2, pkey, IERC20(Currency.unwrap(currency0)), reporter);
+        IERC20(Currency.unwrap(currency0)).transfer(address(v0), 100e18);
+        IERC20(Currency.unwrap(currency1)).transfer(address(v0), 100e18);
+        vm.prank(reporter);
+        v0.postReferencePrice(s);
+        vm.prank(reporter);
+        vault.postReferencePrice(s);
+        vm.warp(block.timestamp + 901);
+        vm.prank(reporter);
+        v0.postReferencePrice(s);
+        vm.prank(reporter);
+        vault.postReferencePrice(s);
+
+        vm.prank(account);
+        v0.redeploy(-600, 600, 100e18, "");
+        vm.prank(account);
+        vault.redeploy(-600, 600, 100e18, "");
+
+        uint256 inQuote0 = v0.positionValueQuote();
+        uint256 inQuote1 = vault.positionValueQuote();
+        uint256 p = FullMath.mulDiv(FullMath.mulDiv(1e18, s, 1 << 96), s, 1 << 96); // token1 per 1e18 token0
+        // value in token1 == value in token0 * price  (within rounding)
+        assertApproxEqRel(inQuote1, inQuote0 * p / 1e18, 1e15);
+        assertTrue(p != 1e18);
+    }
+
+    function test_quoteMustBePoolToken() public {
+        vm.expectRevert(CurfewVault.NotPoolToken.selector);
+        new CurfewVault(account, reg, node, lpm, permit2, pkey, IERC20(address(0xBEEF)), reporter);
     }
 }

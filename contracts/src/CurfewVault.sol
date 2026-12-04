@@ -41,7 +41,11 @@ contract CurfewVault {
     IPoolManager public immutable poolManager;
     IAllowanceTransfer public immutable permit2;
     IERC20 public immutable token0;
-    IERC20 public immutable token1; // quote (tUSDC); caps are in its raw units
+    IERC20 public immutable token1;
+    /// @notice Quote token (tUSDC). Mandate caps and position value are in its raw units, whichever side of the
+    ///         pool it sorts to.
+    IERC20 public immutable quote;
+    bool internal immutable quoteIs1;
 
     PoolKey internal _key;
     PoolId public immutable poolId;
@@ -66,7 +70,7 @@ contract CurfewVault {
     );
     event Pulled(bytes32 indexed ticker, uint16 bps, uint256 amount0, uint256 amount1, bytes32 reasonHash);
     event Redeployed(
-        bytes32 indexed ticker, uint128 liquidity, int24 lower, int24 upper, uint256 value1, bool large, bytes32 reasonHash
+        bytes32 indexed ticker, uint128 liquidity, int24 lower, int24 upper, uint256 valueQuote, bool large, bytes32 reasonHash
     );
     event ReturnedToAccount(address indexed token, uint256 amount);
     event ReferencePrice(uint160 sqrtPriceX96, uint64 at);
@@ -101,6 +105,7 @@ contract CurfewVault {
         IPositionManager posm_,
         IAllowanceTransfer permit2_,
         PoolKey memory key_,
+        IERC20 quote_,
         address priceReporter_
     ) {
         account = account_;
@@ -113,6 +118,9 @@ contract CurfewVault {
         poolId = key_.toId();
         token0 = IERC20(Currency.unwrap(key_.currency0));
         token1 = IERC20(Currency.unwrap(key_.currency1));
+        if (quote_ != token0 && quote_ != token1) revert NotPoolToken();
+        quote = quote_;
+        quoteIs1 = quote_ == token1;
         priceReporter = priceReporter_;
 
         // v4 settles through Permit2: vault -> Permit2 -> PositionManager.
@@ -198,13 +206,13 @@ contract CurfewVault {
         return tokenId == 0 ? 0 : posm.getPositionLiquidity(tokenId);
     }
 
-    /// @notice Value of the LP position (not idle tokens) in raw token1 units at the current pool price.
-    function positionValue1() public view returns (uint256) {
+    /// @notice Value of the LP position (not idle tokens) in raw quote-token units at the current pool price.
+    function positionValueQuote() public view returns (uint256) {
         uint128 liq = positionLiquidity();
         if (liq == 0) return 0;
         (uint160 sqrtP,,,) = poolManager.getSlot0(poolId);
         (uint256 a0, uint256 a1) = _amountsForLiquidity(sqrtP, tickLower, tickUpper, liq);
-        return a1 + _toToken1(a0, sqrtP);
+        return quoteIs1 ? a1 + _toToken1(a0, sqrtP) : a0 + _toToken0(a1, sqrtP);
     }
 
     /// @notice |pool - reference| / reference in bps (price, not sqrt price).
@@ -265,7 +273,7 @@ contract CurfewVault {
         _mint(lower, upper, liquidity, token0.balanceOf(address(this)), token1.balanceOf(address(this)));
 
         // Cap on total exposure, not per-call amount: repeated instant redeploys can't exceed the small cap.
-        uint256 value = positionValue1();
+        uint256 value = positionValueQuote();
         uint256 cap = large ? m.maxRedeployLarge : m.maxRedeploySmall;
         if (value > cap) revert CapExceeded(value, cap);
 
@@ -318,7 +326,13 @@ contract CurfewVault {
         }
     }
 
+    /// @dev token0 amount -> token1 units: a0 * P, with P = (sqrtP / 2^96)^2
     function _toToken1(uint256 a0, uint160 sqrtP) internal pure returns (uint256) {
         return FullMath.mulDiv(FullMath.mulDiv(a0, sqrtP, 1 << 96), sqrtP, 1 << 96);
+    }
+
+    /// @dev token1 amount -> token0 units: a1 / P
+    function _toToken0(uint256 a1, uint160 sqrtP) internal pure returns (uint256) {
+        return FullMath.mulDiv(FullMath.mulDiv(a1, 1 << 96, sqrtP), 1 << 96, sqrtP);
     }
 }
