@@ -17,7 +17,57 @@
 
 Pools: Uniswap v4, fee 0.30%, tick spacing 60, no hook; initialized at the Hyperliquid xyz mid at deploy time.
 
-Bootstrap note: the owner key is temporarily the registry's CCIP receiver until CurfewCCIPReceiver is deployed.
+The registry's only writer is now **CurfewMandateReceiver** [0x5da82f2495cbf91d05d2196609a7a5c99a7bfc50](https://explorer.testnet.chain.robinhood.com/address/0x5da82f2495cbf91d05d2196609a7a5c99a7bfc50) (CCIP path + fast-path relayer gateway).
+Retired first receiver/beacon (no revoke barrier): [0x946f25b0b5ded2670edbd2c5a704b98461d2e549](https://explorer.testnet.chain.robinhood.com/address/0x946f25b0b5ded2670edbd2c5a704b98461d2e549) / [0xd3fec360e47c628695d9fe2541f53258e17a019b](https://sepolia.etherscan.io/address/0xd3fec360e47c628695d9fe2541f53258e17a019b).
+
+## ENSv2 (Ethereum Sepolia)
+
+| Item | Address |
+|---|---|
+| `curfew.eth` (ETHRegistry, 1 year, paid in ENS MockUSDC) | registrant: owner `0x857d33a6e317f91FE85d6111d50689E3ABDb060D` |
+| Fleet subregistry (UserRegistry proxy) | [0xb6bFDBD2b11373Dc786ABA58396cD61B666AE335](https://sepolia.etherscan.io/address/0xb6bFDBD2b11373Dc786ABA58396cD61B666AE335) |
+| `curfew.eth` resolver (PermissionedResolver) | [0xE7b7e8DAd2a5F74c7ae4348D4046f9a5CF04D111](https://sepolia.etherscan.io/address/0xE7b7e8DAd2a5F74c7ae4348D4046f9a5CF04D111) |
+| `tsla.curfew.eth` resolver | [0x0d606821088aF69E127d7D41d764558cE173C9D0](https://sepolia.etherscan.io/address/0x0d606821088aF69E127d7D41d764558cE173C9D0) |
+| `amd.curfew.eth` resolver | [0x2D786420E6d825598F3B7e137D39aC1119EeeBAC](https://sepolia.etherscan.io/address/0x2D786420E6d825598F3B7e137D39aC1119EeeBAC) |
+| **CurfewMandateBeacon** (CCIP sender) | [0x355c80117bb06e7839a2d9204655a430228852a8](https://sepolia.etherscan.io/address/0x355c80117bb06e7839a2d9204655a430228852a8) |
+
+Each ticker has its **own** resolver: EAC setter grants apply to every name on a resolver instance, so a shared
+resolver would let the TSLA agent write AMD's status.
+
+Records on `<ticker>.curfew.eth`:
+
+| Key | Writer | Content |
+|---|---|---|
+| `curfew.operator` | owner | agent signer address; **clearing it = revoke** |
+| `curfew.policy` | owner | human-readable mandate JSON |
+| `curfew.mandate` (ENSIP-24 data) | owner | `abi.encode(bool active, uint128 small, uint128 large, uint32 cooldown, uint16 maxDevBps, int24 minW, int24 maxW)`: what the beacon ships |
+| `curfew.ticker`, `curfew.vault`, `curfew.account`, `curfew.mandateRegistry` | owner | CAIP-10 pointers to the 46630 contracts |
+| `agent-context`, `description`, `url` (ENSIP-26) | owner | what the agent is and where it acts |
+| addr, coinType `0x80000000 \| 46630` (ENSIP-9/11) | owner | the Bloxchain governed account |
+| `accounts[46630]` + `accounts[46630][<agent>]` (ENSIP-28) | owner (agent signs EIP-712 consent) | the agent key as a name-owned account |
+| `curfew.status`, `curfew.report` | **agent key only (EAC)** | live status and performance |
+
+EAC proof (simulated with the TSLA agent key): `tsla curfew.status` ALLOWED; `tsla curfew.operator`, `tsla curfew.policy`,
+`amd curfew.status` all revert `EACUnauthorizedAccountRoles`. Real agent write:
+[0xdf8ad2d6…](https://sepolia.etherscan.io/tx/0xdf8ad2d6f66bf4fa43dcf142b8a6c62f58a1f8ddf31747418df635eaad81aac1).
+
+## Cross-chain mandate (ENS on Sepolia -> registry on 46630)
+
+| Path | Who | Can | Speed |
+|---|---|---|---|
+| CCIP: `beacon.sync(label)` | anyone (pays LINK, ~0.057) | grant, loosen, tighten, revoke | Sepolia finality (~20 min) |
+| Fast path: relayer -> `receiver.relayerRevoke/Tighten` | relayer key | **only** revoke / tighten | seconds |
+
+Revoke barrier: the receiver stamps every fast-path action; a CCIP message whose ENS read (`version` = Sepolia
+timestamp) is older than that stamp is **dropped**, so a grant already in flight cannot undo a revoke.
+
+### Live revoke proof (TSLA, Dec 5)
+| Step | Result | Tx |
+|---|---|---|
+| Owner clears `curfew.operator` on ENS | Sepolia | [0x09050163…](https://sepolia.etherscan.io/tx/0x09050163003bcb5a585081aa692b610d96cecf23b74dbba3edf14dd52723ff86) |
+| Relayer mirrors revoke (0.9 s on-chain; 39 s from ENS edit, incl. Sepolia confirmation) | mandate inactive on 46630 | [0x6b403fcf…](https://explorer.testnet.chain.robinhood.com/tx/0x6b403fcf9269837b295cdf1bf7a36ffbd6990c720cba5e507d9903ddea84e8f0) |
+| Agent tries `redeploy` via its Bloxchain account | **inner call reverts `MandateInactive()`** (Bloxchain tx 100 FAILED) | account tx 100 |
+| Agent pulls 10% | **executed**: de-risking never needs a mandate | [0xd52fbe66…](https://explorer.testnet.chain.robinhood.com/tx/0xd52fbe663b4f7294a042d40d01aab58026b939db818b78a7f28d34c4a8193ab6) |
 
 ## Bloxchain governance milestone (TSLA account): allowed, held, rejected
 

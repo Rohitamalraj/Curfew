@@ -169,11 +169,21 @@ export class Blox {
   });
 }
 
+// Curfew vault custom errors, so inner Bloxchain failures read as plain English.
+const VAULT_ERRORS: Record<string, string> = Object.fromEntries(
+  ["NotAccount()", "NotReporter()", "MandateInactive()", "NoPosition()", "NotWider()", "TooWide()", "TooNarrow()", "BadTicks()",
+   "BadBps()", "CooldownActive(uint256)", "StaleReference()", "PriceDeviation(uint256)", "CapExceeded(uint256,uint256)", "NotPoolToken()",
+   "ExposureIncreased(uint256,uint256)"].map((sig) => [toFunctionSelector(sig), sig]),
+);
+const nameVaultErrors = (s: string) => s.replace(/0x[0-9a-f]{8}/gi, (m) => (VAULT_ERRORS[m.toLowerCase()] ? `${m} ${VAULT_ERRORS[m.toLowerCase()]}` : m));
+
 export const explain = (e: unknown) => {
+  let out: string;
   try {
     const x = explainError(e);
-    return `${x.kind ?? ""} ${x.errorName ?? ""} ${x.message ?? ""}`.trim();
+    out = `${x.kind ?? ""} ${x.errorName ?? ""} ${x.message ?? ""}`.trim();
   } catch {
-    return String((e as any)?.shortMessage ?? (e as any)?.message ?? e);
+    out = String((e as any)?.shortMessage ?? (e as any)?.message ?? e);
   }
+  return nameVaultErrors(out);
 };
