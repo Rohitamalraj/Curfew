@@ -6,39 +6,66 @@
 | CurfewMandateRegistry | [0x35A7595fAe153747fC5AB1193F7Ed30d9E5AB143](https://explorer.testnet.chain.robinhood.com/address/0x35A7595fAe153747fC5AB1193F7Ed30d9E5AB143) |
 | Bloxchain account TSLA | [0x8438901568EB1b10c933665e35B5eB3Facd1bbD7](https://explorer.testnet.chain.robinhood.com/address/0x8438901568EB1b10c933665e35B5eB3Facd1bbD7) |
 | Bloxchain account AMD | [0xaBC80B11019B4D2d3fc968A8D7a4b631913780A7](https://explorer.testnet.chain.robinhood.com/address/0xaBC80B11019B4D2d3fc968A8D7a4b631913780A7) |
-| CurfewVault TSLA | [0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A](https://explorer.testnet.chain.robinhood.com/address/0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A) |
-| CurfewVault AMD | [0xDa5C73164F8ee880368e018108060601cE282432](https://explorer.testnet.chain.robinhood.com/address/0xDa5C73164F8ee880368e018108060601cE282432) |
-| Passive LP (control) | PositionManager tokenId 1103258 (TSLA), 1103259 (AMD); owner-held, ±600 ticks |
+| **CurfewVault TSLA (v2, live)** | [0x355C80117Bb06e7839A2D9204655A430228852a8](https://explorer.testnet.chain.robinhood.com/address/0x355C80117Bb06e7839A2D9204655A430228852a8) |
+| **CurfewVault AMD (v2, live)** | [0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea](https://explorer.testnet.chain.robinhood.com/address/0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea) |
+| CurfewVault TSLA (v1, retired) | [0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A](https://explorer.testnet.chain.robinhood.com/address/0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A) |
+| CurfewVault AMD (v1, retired) | [0xDa5C73164F8ee880368e018108060601cE282432](https://explorer.testnet.chain.robinhood.com/address/0xDa5C73164F8ee880368e018108060601cE282432) |
+| Passive LP (control) | PositionManager tokenId 1103258 (TSLA), 1103259 (AMD); owner-held, ¬±600 ticks |
 
 Pools: Uniswap v4, fee 0.30%, tick spacing 60, no hook; initialized at the Hyperliquid xyz mid at deploy time.
 
 Bootstrap note: the owner key is temporarily the registry's CCIP receiver until CurfewCCIPReceiver is deployed.
 
+## Bloxchain governance milestone (TSLA account): allowed, held, rejected
+
+| Result | Action | Tx |
+|---|---|---|
+| ‚úÖ ALLOWED | Agent-signed `redeploy` (small, instant) opens the Curfew LP, value $287.93 | [0x9266973658‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x92669736584259ec16c1a1ff6cdd63f4f474c01378da0fd93a87880b5a6198a3) |
+| ‚ùå REJECTED | Agent tries `redeployLarge` through `requestAndApproveExecution` (skipping the hold) | [0x9e2167e7d1‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x9e2167e7d15ff798ade59ea7865c6e4cc34642d69c0b3b1a66cee0a421ea34dd) |
+| ‚è∏ HELD | Agent requests `redeployLarge` via `executeWithTimeLock`, pending txId 59 (1-day timelock) | [0x7b831122d0‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x7b831122d0318c4c8fc58c3d49022a8b07a4fa69207e12aaef26731991cad471) |
+| ‚úÖ ALLOWED | Owner meta-approves txId 59, position value rises to $1,727.55 | [0x2ffc5eb353‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x2ffc5eb353edf9031170eda2384ee83d3d3cf2d6118a41d428edff82f9cd28eb) |
+| ‚úÖ ALLOWED | Agent-signed `pull(50%)` (instant de-risk), value falls to $863.78 | [0xc645111ee2‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xc645111ee20aa1b72e469643901c8f89c800fa9e35ba4415938f66f1a2d598f5) |
+| ‚ùå REJECTED | Agent-signed `TSLA.transfer(0x‚Ä¶dEaD, 1e18)` through the account | [0x064950c560‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x064950c560e0ad6e02404f15a3a2fb182d14bbcd0ccb71ed167f69037e328597) |
+
+Reproduce: `cd scripts && npx tsx src/milestone.ts TSLA`
+
+## v1 ‚Üí v2 vault migration
+
+v1 measured mandate caps in the pool's `currency1`. On this chain tUSDC sorts below TSLA, so the TSLA pool's
+`currency1` is the stock and the $400 cap was compared against a TSLA amount. v2 measures value in the quote token
+(tUSDC) whichever side it sorts to (regression test: `test_valueInQuote_whenQuoteIsCurrency0`).
+
+Funds were moved **only through each Bloxchain account with owner keys** (`scripts/src/migrateVaults.ts`):
+v1 `returnToAccount` ‚Üí temporary owner-only `transfer` schema whitelisted to {stock, tUSDC} ‚Üí account `transfer`
+to v2 ‚Üí transfer targets removed and v1 de-whitelisted. Each selector is now whitelisted to the v2 vault only.
+
 ## Transactions
 
 | Contract | Call | Tx |
 |---|---|---|
-| TestUSDC | create | [0x0ba5fcb244Ö](https://explorer.testnet.chain.robinhood.com/tx/0x0ba5fcb244dae966808c0edb4869212985754de2cd7a04a52d0f90dccb45ba67) |
-| TestUSDC | mint | [0x64a5abd11dÖ](https://explorer.testnet.chain.robinhood.com/tx/0x64a5abd11dad01272705f512c150de95ff5825d89c779ef4e21622d43efb9f92) |
-| CurfewMandateRegistry | create | [0x7238aee839Ö](https://explorer.testnet.chain.robinhood.com/tx/0x7238aee839302084ad0257458b5fa2ac582ad5e7cde22c3449389aba3da77b48) |
-| CurfewMandateRegistry | setCcipReceiver | [0x1146da7be3Ö](https://explorer.testnet.chain.robinhood.com/tx/0x1146da7be369ed00056b7d2872bc11f4a74a8a15c0bc98daa5197bddc1795bd3) |
-| 0x8366a39cc6Ö | initialize | [0x4e2843fabbÖ](https://explorer.testnet.chain.robinhood.com/tx/0x4e2843fabbb220a7c7e4425e88429802646d059d061286af424f4cf8d48da80d) |
-| 0x8366a39cc6Ö | initialize | [0xacb55d0fa5Ö](https://explorer.testnet.chain.robinhood.com/tx/0xacb55d0fa5395c37cbc0a1ef941f32a6a5a779b6ea6cecae9598f92aa66f9336) |
-| Bloxchain BasicFactory | cloneBloxDeterministic (TSLA) | [0xc141a7cf72Ö](https://explorer.testnet.chain.robinhood.com/tx/0xc141a7cf72a7be2ae874e05e2a9345a338133d1f304d72ab51ee761767143d9c) |
-| Bloxchain BasicFactory | cloneBloxDeterministic (AMD) | [0x8a888281d7Ö](https://explorer.testnet.chain.robinhood.com/tx/0x8a888281d74b2769addbd4c6dbdf6a5366df54bf3be16ecc93252f87b8e5a978) |
-| 0x74ae834088Ö | approve | [0x0c2d34f055Ö](https://explorer.testnet.chain.robinhood.com/tx/0x0c2d34f0550ea42c3bf040966f4c0fe464fbf2ea9bf19da5ebb1a37c0e6358b6) |
-| 0x0000000000Ö | approve | [0x4d4e84ae3aÖ](https://explorer.testnet.chain.robinhood.com/tx/0x4d4e84ae3a371efa9cf52d6bb1b92773dcc41856da2c382998005fade065476d) |
-| 0x5de6797996Ö | create | [0x1a89d127efÖ](https://explorer.testnet.chain.robinhood.com/tx/0x1a89d127eff0d8f5a9faf724de3a88bd925ad014615e9c4b12d36a6378226d17) |
-| 0x35a7595faeÖ | ccipWrite | [0xf78a8accd3Ö](https://explorer.testnet.chain.robinhood.com/tx/0xf78a8accd3057fd1f20a197e1d260fab29914a3449552217333348c93928f03a) |
-| 0xc9f9c86933Ö | transfer | [0x6ca33ce0b9Ö](https://explorer.testnet.chain.robinhood.com/tx/0x6ca33ce0b9224f8d8691c904e6dd71029060fbcf2aa729dad043458f15a67240) |
-| 0x74ae834088Ö | transfer | [0xd0e4b320cfÖ](https://explorer.testnet.chain.robinhood.com/tx/0xd0e4b320cf1b9e262c28ff43e0312d1c48e0b6966b29849e1091223a45a7fb80) |
-| 0xc9f9c86933Ö | approve | [0x982c4d11baÖ](https://explorer.testnet.chain.robinhood.com/tx/0x982c4d11ba531c42c89c4c65e2c9ea9253b50cfd6ea609b02875a58da7406290) |
-| 0x0000000000Ö | approve | [0x081855bdffÖ](https://explorer.testnet.chain.robinhood.com/tx/0x081855bdff319485702b9ab6dfd4a6f2817fbe84bebfea0d8f13c15a07a8e480) |
-| 0x58daec3116Ö | modifyLiquidities | [0x08754064a9Ö](https://explorer.testnet.chain.robinhood.com/tx/0x08754064a97aaaf4e2477c3bc4760cfede1aded3e2ba76c9163832019b931b8d) |
-| 0xda5c73164fÖ | create | [0x79cfb4273eÖ](https://explorer.testnet.chain.robinhood.com/tx/0x79cfb4273eb3361fd268a016655a4645ff8ebb4ac890bc0713e25651cc76dac0) |
-| 0x35a7595faeÖ | ccipWrite | [0x6b37f8224cÖ](https://explorer.testnet.chain.robinhood.com/tx/0x6b37f8224c72eb52b27f09da2ea4ca8598388423137b8eafcf373c64d1ee90bd) |
-| 0x71178bac73Ö | transfer | [0xf3d7eb2fa1Ö](https://explorer.testnet.chain.robinhood.com/tx/0xf3d7eb2fa1ac2ae738ca8b46f9e018b5654a083b3688897bfa64aac4f22b849d) |
-| 0x74ae834088Ö | transfer | [0x2f8cccf451Ö](https://explorer.testnet.chain.robinhood.com/tx/0x2f8cccf4512b091190f3c857c54c8e8bb4a477d8e480622cf65978f8d2a05990) |
-| 0x71178bac73Ö | approve | [0x4f69bddf4eÖ](https://explorer.testnet.chain.robinhood.com/tx/0x4f69bddf4e9d5ba54355a25e8b62fb8fda8478eb5fb1104ef03aa446cb3291be) |
-| 0x0000000000Ö | approve | [0xaf075e4e30Ö](https://explorer.testnet.chain.robinhood.com/tx/0xaf075e4e30b2f82695aa59eae51d089acab6ffd3bd907551fc84c4412ea45b93) |
-| 0x58daec3116Ö | modifyLiquidities | [0xc4a30543acÖ](https://explorer.testnet.chain.robinhood.com/tx/0xc4a30543ac67241787e211e603a24d5d99989f1cbe01898ef0658038db7a9483) |
+| TestUSDC | create | [0x0ba5fcb244‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x0ba5fcb244dae966808c0edb4869212985754de2cd7a04a52d0f90dccb45ba67) |
+| TestUSDC | mint | [0x64a5abd11d‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x64a5abd11dad01272705f512c150de95ff5825d89c779ef4e21622d43efb9f92) |
+| CurfewMandateRegistry | create | [0x7238aee839‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x7238aee839302084ad0257458b5fa2ac582ad5e7cde22c3449389aba3da77b48) |
+| CurfewMandateRegistry | setCcipReceiver | [0x1146da7be3‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x1146da7be369ed00056b7d2872bc11f4a74a8a15c0bc98daa5197bddc1795bd3) |
+| 0x8366a39cc6‚Ä¶ | initialize | [0x4e2843fabb‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x4e2843fabbb220a7c7e4425e88429802646d059d061286af424f4cf8d48da80d) |
+| 0x8366a39cc6‚Ä¶ | initialize | [0xacb55d0fa5‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xacb55d0fa5395c37cbc0a1ef941f32a6a5a779b6ea6cecae9598f92aa66f9336) |
+| Bloxchain BasicFactory | cloneBloxDeterministic (TSLA) | [0xc141a7cf72‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xc141a7cf72a7be2ae874e05e2a9345a338133d1f304d72ab51ee761767143d9c) |
+| Bloxchain BasicFactory | cloneBloxDeterministic (AMD) | [0x8a888281d7‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x8a888281d74b2769addbd4c6dbdf6a5366df54bf3be16ecc93252f87b8e5a978) |
+| 0x74ae834088‚Ä¶ | approve | [0x0c2d34f055‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x0c2d34f0550ea42c3bf040966f4c0fe464fbf2ea9bf19da5ebb1a37c0e6358b6) |
+| 0x0000000000‚Ä¶ | approve | [0x4d4e84ae3a‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x4d4e84ae3a371efa9cf52d6bb1b92773dcc41856da2c382998005fade065476d) |
+| 0x5de6797996‚Ä¶ | create | [0x1a89d127ef‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x1a89d127eff0d8f5a9faf724de3a88bd925ad014615e9c4b12d36a6378226d17) |
+| 0x35a7595fae‚Ä¶ | ccipWrite | [0xf78a8accd3‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xf78a8accd3057fd1f20a197e1d260fab29914a3449552217333348c93928f03a) |
+| 0xc9f9c86933‚Ä¶ | transfer | [0x6ca33ce0b9‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x6ca33ce0b9224f8d8691c904e6dd71029060fbcf2aa729dad043458f15a67240) |
+| 0x74ae834088‚Ä¶ | transfer | [0xd0e4b320cf‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xd0e4b320cf1b9e262c28ff43e0312d1c48e0b6966b29849e1091223a45a7fb80) |
+| 0xc9f9c86933‚Ä¶ | approve | [0x982c4d11ba‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x982c4d11ba531c42c89c4c65e2c9ea9253b50cfd6ea609b02875a58da7406290) |
+| 0x0000000000‚Ä¶ | approve | [0x081855bdff‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x081855bdff319485702b9ab6dfd4a6f2817fbe84bebfea0d8f13c15a07a8e480) |
+| 0x58daec3116‚Ä¶ | modifyLiquidities | [0x08754064a9‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x08754064a97aaaf4e2477c3bc4760cfede1aded3e2ba76c9163832019b931b8d) |
+| 0xda5c73164f‚Ä¶ | create | [0x79cfb4273e‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x79cfb4273eb3361fd268a016655a4645ff8ebb4ac890bc0713e25651cc76dac0) |
+| 0x35a7595fae‚Ä¶ | ccipWrite | [0x6b37f8224c‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x6b37f8224c72eb52b27f09da2ea4ca8598388423137b8eafcf373c64d1ee90bd) |
+| 0x71178bac73‚Ä¶ | transfer | [0xf3d7eb2fa1‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xf3d7eb2fa1ac2ae738ca8b46f9e018b5654a083b3688897bfa64aac4f22b849d) |
+| 0x74ae834088‚Ä¶ | transfer | [0x2f8cccf451‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x2f8cccf4512b091190f3c857c54c8e8bb4a477d8e480622cf65978f8d2a05990) |
+| 0x71178bac73‚Ä¶ | approve | [0x4f69bddf4e‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x4f69bddf4e9d5ba54355a25e8b62fb8fda8478eb5fb1104ef03aa446cb3291be) |
+| 0x0000000000‚Ä¶ | approve | [0xaf075e4e30‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xaf075e4e30b2f82695aa59eae51d089acab6ffd3bd907551fc84c4412ea45b93) |
+| 0x58daec3116‚Ä¶ | modifyLiquidities | [0xc4a30543ac‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xc4a30543ac67241787e211e603a24d5d99989f1cbe01898ef0658038db7a9483) |
+| CurfewVault | create | [0xa62724cac8‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0xa62724cac8d587e14f07dce0b9620c798951cb44804ce48aaafd6594a499800a) |
+| CurfewVault | create | [0x45f3566a10‚Ä¶](https://explorer.testnet.chain.robinhood.com/tx/0x45f3566a105f705367ab86ea6d2fb9e67b087e75a61b1574fc0701b2c2403c7c) |
