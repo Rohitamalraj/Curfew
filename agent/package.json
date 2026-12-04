@@ -1,0 +1,22 @@
+{
+  "name": "@curfew/agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dry": "DRY_RUN=1 tsx src/main.ts",
+    "once": "tsx src/main.ts --once",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@bloxchain/sdk": "^2.0.2",
+    "dotenv": "^17.0.0",
+    "viem": "^2.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}
