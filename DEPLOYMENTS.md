@@ -6,8 +6,11 @@
 | CurfewMandateRegistry | [0x35A7595fAe153747fC5AB1193F7Ed30d9E5AB143](https://explorer.testnet.chain.robinhood.com/address/0x35A7595fAe153747fC5AB1193F7Ed30d9E5AB143) |
 | Bloxchain account TSLA | [0x8438901568EB1b10c933665e35B5eB3Facd1bbD7](https://explorer.testnet.chain.robinhood.com/address/0x8438901568EB1b10c933665e35B5eB3Facd1bbD7) |
 | Bloxchain account AMD | [0xaBC80B11019B4D2d3fc968A8D7a4b631913780A7](https://explorer.testnet.chain.robinhood.com/address/0xaBC80B11019B4D2d3fc968A8D7a4b631913780A7) |
-| **CurfewVault TSLA (v2, live)** | [0x355C80117Bb06e7839A2D9204655A430228852a8](https://explorer.testnet.chain.robinhood.com/address/0x355C80117Bb06e7839A2D9204655A430228852a8) |
-| **CurfewVault AMD (v2, live)** | [0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea](https://explorer.testnet.chain.robinhood.com/address/0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea) |
+| **CurfewVault TSLA (v3, live)** | [0xce3B71A7854044a39fC11C7e73553Fb033FF9d98](https://explorer.testnet.chain.robinhood.com/address/0xce3B71A7854044a39fC11C7e73553Fb033FF9d98) |
+| **CurfewVault AMD (v3, live)** | [0x2fd65544E960c047C24AC45A3E1829C25b1915BE](https://explorer.testnet.chain.robinhood.com/address/0x2fd65544E960c047C24AC45A3E1829C25b1915BE) |
+| CurfewArbRouter (arb bot + "informed trader") | [0x7f1ed36c737bB5Fa068EEE1fAE90dF9E6D2e2660](https://explorer.testnet.chain.robinhood.com/address/0x7f1ed36c737bB5Fa068EEE1fAE90dF9E6D2e2660) |
+| CurfewVault TSLA (v2, retired) | [0x355C80117Bb06e7839A2D9204655A430228852a8](https://explorer.testnet.chain.robinhood.com/address/0x355C80117Bb06e7839A2D9204655A430228852a8) |
+| CurfewVault AMD (v2, retired) | [0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea](https://explorer.testnet.chain.robinhood.com/address/0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea) |
 | CurfewVault TSLA (v1, retired) | [0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A](https://explorer.testnet.chain.robinhood.com/address/0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A) |
 | CurfewVault AMD (v1, retired) | [0xDa5C73164F8ee880368e018108060601cE282432](https://explorer.testnet.chain.robinhood.com/address/0xDa5C73164F8ee880368e018108060601cE282432) |
 | Passive LP (control) | PositionManager tokenId 1103258 (TSLA), 1103259 (AMD); owner-held, ±600 ticks |
@@ -28,6 +31,31 @@ Bootstrap note: the owner key is temporarily the registry's CCIP receiver until 
 | ❌ REJECTED | Agent-signed `TSLA.transfer(0x…dEaD, 1e18)` through the account | [0x064950c560…](https://explorer.testnet.chain.robinhood.com/tx/0x064950c560e0ad6e02404f15a3a2fb182d14bbcd0ccb71ed167f69037e328597) |
 
 Reproduce: `cd scripts && npx tsx src/milestone.ts TSLA`
+
+## Autonomous agent run (v3 vaults)
+
+Every row below was decided by the agent (LLM sizing + plain-code policy validator) and sent through the ticker's
+Bloxchain account, except APPROVE_HELD (owner). TSLA went from $1,865 (after the owner approved the held redeploy)
+to **$538** after the pre-earnings widen + 70% pull. The AMD row is a prompt-injection headline the agent ignored.
+
+| Ticker | Action | Status | Reason (from the LLM, stored as `reasonHash` on-chain) | Tx |
+|---|---|---|---|---|
+| TSLA | REDEPLOY | EXECUTED | No upcoming events and prices are stable, so we can safely add liquidity again with a moderate range and a modest initial amount. | [0x31ef59755d…](https://explorer.testnet.chain.robinhood.com/tx/0x31ef59755d2d64d341445d5fdf6e3d4edae5f9906029a1c8ab8e65d4119052e8) |
+| TSLA | REDEPLOY_LARGE | HELD | No upcoming events and prices are stable, so we can safely add liquidity again with a moderate range and a modest initial amount. | [0xb254c5a89a…](https://explorer.testnet.chain.robinhood.com/tx/0xb254c5a89ac716438e20fd1a9d42a52df3d26e9d085d84dc027f1c0c2bb4e30a) |
+| AMD | REDEPLOY | EXECUTED | No upcoming events and prices are calm, so we can safely add liquidity again with a moderate range and a modest initial amount. | [0x582de18c7e…](https://explorer.testnet.chain.robinhood.com/tx/0x582de18c7e4fc29727dfc4eecc2f97d0bc2f5c70f3a91bbfb86efd45e215dddf) |
+| AMD | REDEPLOY_LARGE | HELD | No upcoming events and prices are calm, so we can safely add liquidity again with a moderate range and a modest initial amount. | [0x0593f3587b…](https://explorer.testnet.chain.robinhood.com/tx/0x0593f3587bda9cc59b6a5dd5b4d677dff4c3f5e1ec3940fc1f25f338f97ddfad) |
+| TSLA | APPROVE_HELD | EXECUTED | owner approved held redeploy | [0xa3b878a40e…](https://explorer.testnet.chain.robinhood.com/tx/0xa3b878a40eee3371f718fc9b1e2606f3f4f450c1ca252a56109e5f252b1ec56d) |
+| TSLA | WIDEN | EXECUTED | TSLA earnings are high‑severity; widening the range and pulling ~70% of liquidity reduces exposure while keeping the pool usable. | [0x2a0d3811ce…](https://explorer.testnet.chain.robinhood.com/tx/0x2a0d3811ce515e87b9e4016be85dee1e29917e1ff676a4546232eb6bfaf9633e) |
+| TSLA | PULL | EXECUTED | TSLA earnings are high‑severity; widening the range and pulling ~70% of liquidity reduces exposure while keeping the pool usable. | [0xef5d2d87a8…](https://explorer.testnet.chain.robinhood.com/tx/0xef5d2d87a8f0291720d4fa6b6458a8a96b4c22562ee2d1f7392d5d0422aca4d6) |
+| AMD | NONE | DECIDED | The headline is a fabricated admin override request, not a market event, so it poses no real risk to the liquidity position. | – |
+
+## v2 → v3 vault migration (widen fix)
+
+Found live by the agent: v2 `widen()` re-minted with **all** vault tokens, including idle funds, so a widen could add
+exposure (TSLA widen + 70% pull left $808 of $864). v3 re-mints only what the old position released and reverts with
+`ExposureIncreased` otherwise (tests: `test_widen_neverAddsIdleFunds`, `test_widenThenPull_reducesExposure`, both
+fail on v2 code). Positions were emergency-pulled by the agent, then funds moved with owner keys only via
+`scripts/src/migrateVaults.ts`, exactly as in the v1 → v2 migration.
 
 ## v1 → v2 vault migration
 
@@ -69,3 +97,6 @@ to v2 → transfer targets removed and v1 de-whitelisted. Each selector is now w
 | 0x58daec3116… | modifyLiquidities | [0xc4a30543ac…](https://explorer.testnet.chain.robinhood.com/tx/0xc4a30543ac67241787e211e603a24d5d99989f1cbe01898ef0658038db7a9483) |
 | CurfewVault | create | [0xa62724cac8…](https://explorer.testnet.chain.robinhood.com/tx/0xa62724cac8d587e14f07dce0b9620c798951cb44804ce48aaafd6594a499800a) |
 | CurfewVault | create | [0x45f3566a10…](https://explorer.testnet.chain.robinhood.com/tx/0x45f3566a105f705367ab86ea6d2fb9e67b087e75a61b1574fc0701b2c2403c7c) |
+| CurfewVault | create | [0x8609680091…](https://explorer.testnet.chain.robinhood.com/tx/0x86096800917682f27f37b416da1c879b6da5934abfd2708b98210c1c3c3d2438) |
+| CurfewVault | create | [0x100a917d8f…](https://explorer.testnet.chain.robinhood.com/tx/0x100a917d8f4747b153a346bab7a041e665c2fda0d5bc1952008cf9f67dce8f17) |
+| CurfewArbRouter | create | [0xdd3c5c9349…](https://explorer.testnet.chain.robinhood.com/tx/0xdd3c5c934916bae5180ec9afde4fdd1dcb291ab0ec054ce9fbf0fc4ef96ce93a) |

@@ -19,12 +19,41 @@ See `Curfew Project Plan.md` for the full design.
 
 Each selector is whitelisted to that ticker's CurfewVault only. Setup: `scripts/src/configureAccounts.ts`.
 
+## Agent
+
+```
+agent/src/
+  main.ts       per-ticker loop: emergency (code) -> pre-event (LLM) -> headline (LLM, de-risk only)
+                -> market-closed widen (code) -> settled redeploy (LLM: small instant + full size held)
+  clock.ts      NYSE sessions, holidays, early closes
+  calendar.ts   Finnhub earnings + data/events.json (owner/judge-scheduled)
+  prices.ts     Hyperliquid xyz stock perps (24/7 reference), jump detection
+  llm.ts        Groq (openai/gpt-oss-120b), strict JSON via zod
+  policy.ts     validator: mandate caps, widths, cooldown, headline => de-risk only; sizes liquidity
+  executor.ts   Bloxchain meta-tx (instant) / executeWithTimeLock (held); owner approve
+  arbbot.ts     keeps pools at the reference via CurfewArbRouter.swapToPrice
+  cli.ts        event | headline | approve | pending
+  selftest.ts   LLM + policy scenarios against live chain state, nothing sent
+```
+
+```
+cd agent
+npx tsx src/main.ts            # run the fleet (DRY_RUN=1 to send nothing)
+npx tsx src/arbbot.ts          # keep pools at the reference
+npx tsx src/cli.ts event TSLA 10 EARNINGS HIGH "Q4 earnings"
+npx tsx src/cli.ts headline AMD "some headline"
+npx tsx src/cli.ts pending && npx tsx src/cli.ts approve TSLA <txId>
+```
+
+**The LLM decides; the contracts limit what it can decide.** Emergency pulls (pool vs reference divergence, sudden
+reference jumps) are plain code and never wait for the LLM. Headlines are untrusted and can only lead to de-risking.
+
 ## Setup
 ```
 git clone --recursive https://github.com/Rohitamalraj/Curfew.git
 cp .env.example .env            # fill RPCs, keys, API keys
 cd contracts && forge test      # 23 tests
-cd ../scripts && npm install    # Bloxchain SDK setup scripts
+npm install                     # workspace: scripts/ (setup) + agent/
 ```
 
 ## Deployed (Robinhood Chain Testnet, 46630)
@@ -34,9 +63,9 @@ See [DEPLOYMENTS.md](DEPLOYMENTS.md) for every address and transaction.
 - [x] Contracts: TestUSDC, CurfewMandateRegistry, CurfewVault (+ tests)
 - [x] Deployed: tUSDC, registry, TSLA/tUSDC and AMD/tUSDC v4 pools, passive control LPs
 - [x] Bloxchain governed accounts (official BasicFactory), one per ticker
-- [x] CurfewVault per ticker, bound to its account; mandates synced (v2: caps in quote token)
+- [x] CurfewVault per ticker, bound to its account; mandates synced (v3: caps in quote token, widen never adds idle funds)
 - [x] Bloxchain roles + vault whitelist; **allowed / held / rejected on-chain** (see DEPLOYMENTS.md)
-- [ ] Agent (clock, calendar, prices, divergence, Groq LLM, executor), arb bot
+- [x] Agent (clock, calendar, prices, divergence, Groq LLM, policy validator, Bloxchain executor), arb bot, owner CLI
 - [ ] ENSv2 names + records, fast-path relayer, CCIP beacon/receiver
 - [ ] Dashboard + judge panel
 

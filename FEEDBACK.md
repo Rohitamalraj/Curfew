@@ -3,6 +3,7 @@
 ## Uniswap v4
 - Local testing: `PosmTestSetup` deploys PositionManager via `vm.getCode`, so consumers must force-compile `PositionManager`/`PositionDescriptor` with via-IR and pin OpenZeppelin to v4-core's copy (latest OZ needs solc ^0.8.31). Not documented.
 - Token sort order is easy to forget: our first vault measured caps in `currency1`, which for TSLA/tUSDC on Robinhood testnet is the stock (tUSDC sorts lower). A "quote currency" note in the v4-periphery docs would help.
+- Because ranges are immutable, "widen" = burn + mint. Easy trap: re-minting with the contract's whole balance instead of the amounts the burn released silently adds exposure. A periphery example of a safe re-range would help.
 - Position ranges are immutable: "widen" means BURN_POSITION + MINT_POSITION, with a new tokenId each time.
 
 ## Bloxchain
