@@ -85,10 +85,20 @@ See [DEPLOYMENTS.md](DEPLOYMENTS.md) for every address and transaction.
 - [x] Agent (clock, calendar, prices, divergence, Groq LLM, policy validator, Bloxchain executor), arb bot, owner CLI
 - [x] ENSv2: curfew.eth fleet subtree, per-agent resolvers, EAC-scoped status/report, ENSIP-26/28 records
 - [x] Cross-chain mandate: CCIP beacon (Sepolia) -> receiver (46630) with revoke barrier; fast-path relayer; live revoke proof
-- [ ] Dashboard + judge panel
+- [x] Dashboard + judge panel (local; hosting next)
 
 ### One-way rule, where it lives
 - `CurfewVault.widen` / `pull` / `emergencyPull`: risk-reducing, no mandate needed.
 - `CurfewVault.redeploy` / `redeployLarge`: need an active mandate, cooldown, fresh reference price within `maxDeviationBps`, `minWidthTicks`, and a cap on **total position value** (not per call).
 - `CurfewMandateRegistry.relayerTighten`: the fast-path relayer can only move fields in the safer direction and cannot change `version`.
 - `CurfewMandateReceiver`: grants arrive only over CCIP from the beacon, which reads ENS itself; a grant read before the latest revoke is dropped.
+
+## Dashboard + judge panel
+```
+cd agent && npx tsx src/server.ts                 # API :8787 + agent + relayer + arb bot (one process)
+cd dashboard && npm i && NEXT_PUBLIC_API_URL=http://localhost:8787 npm run dev
+```
+The dashboard resolves each agent's ENS name in the browser (Universal Resolver on Sepolia) and finds the vault and
+governed account from its records. Judge panel: informed-trader swap, schedule event, inject headline, approve held
+redeploy, revoke/restore the ENS mandate, agent-edits-own-policy (EAC rejects), transfer-to-attacker (Bloxchain rejects).
+Optional `JUDGE_TOKEN` on the server gates the panel (set `localStorage.judgeToken` in the browser).
