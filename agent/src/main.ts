@@ -19,6 +19,7 @@ import { decide, type Trigger } from "./llm.js";
 import { validate, type Plan } from "./policy.js";
 import { execute, postReference } from "./executor.js";
 import { logAction, writeStatus, takeHeadlines, DATA_DIR } from "./log.js";
+import { publish } from "./ens.js";
 
 type Mode = "NORMAL" | "DERISKED" | "EMERGENCY";
 interface TState { mode: Mode; eventId?: string; eventTime?: string; eventLabel?: string; heldPending?: boolean; retryAfter?: number }
@@ -132,7 +133,7 @@ async function tickOnce(c: TickerCfg, refs: Record<string, number>, events: CalE
     }
   }
 
-  // ---------------------------------------------------------------- status (dashboard; ENS record on Day 4)
+  // ---------------------------------------------------------------- status (dashboard + ENS curfew.status/report)
   const after = await readChain(c).catch(() => s);
   if (!label) {
     if (!after.mandateActive) label = "MANDATE INACTIVE (de-risk only)";
@@ -151,6 +152,7 @@ async function tickOnce(c: TickerCfg, refs: Record<string, number>, events: CalE
     mandateActive: after.mandateActive, heldPending: !!st.heldPending,
     nextEvent: nx ? { type: nx.type, time: nx.time, note: nx.note } : null,
   });
+  publish(c.ticker, label, after.positionValueUsd);
   console.log(`${c.ticker.padEnd(5)} ${sess.padEnd(11)} ref $${ref.toFixed(2)} pool $${after.poolUsd.toFixed(2)} div ${div.toFixed(0)}bps  pos $${after.positionValueUsd.toFixed(0)}  ${label}`);
   save();
 }

@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { config } from "dotenv";
 import { createPublicClient, createWalletClient, defineChain, http, fallback, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -32,3 +33,12 @@ export const rhWallet = (name: string) =>
   createWalletClient({ account: key(name), chain: robinhoodTestnet, transport: http(env("RPC_ROBINHOOD_TESTNET"), { retryCount: 5 }) });
 
 export const explorerTx = (h: string) => `https://explorer.testnet.chain.robinhood.com/tx/${h}`;
+
+/** Upsert a non-secret KEY=value into the root .env (and process.env). */
+export function setEnv(k: string, v: string) {
+  const f = path.join(root, ".env");
+  const txt = fs.readFileSync(f, "utf8");
+  const re = new RegExp(`^${k}=.*$`, "m");
+  fs.writeFileSync(f, re.test(txt) ? txt.replace(re, `${k}=${v}`) : txt.replace(/\n?$/, `\n${k}=${v}\n`));
+  process.env[k] = v;
+}
