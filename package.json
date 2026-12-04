@@ -1,0 +1,6 @@
+{
+  "name": "curfew",
+  "private": true,
+  "type": "module",
+  "workspaces": ["scripts", "agent"]
+}

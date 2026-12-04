@@ -9,3 +9,4 @@ contracts/broadcast/*/31337/
 dist/
 contracts/broadcast/**/dry-run/
 *.log
+agent/data/*

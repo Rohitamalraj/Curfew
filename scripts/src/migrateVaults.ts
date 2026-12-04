@@ -1,9 +1,9 @@
-// One-off: move funds from the v1 vaults (cap-denomination bug) to the v2 vaults, entirely through each
+// Move funds from the previous vault (VAULT_<T>_PREV) to the current one (VAULT_<T>), entirely through each
 // Bloxchain account and only with OWNER keys:
-//   1. v1.returnToAccount(token, bal)          owner-approver signs, broadcaster submits (recipient hard-coded)
+//   1. prev.returnToAccount(token, bal)          owner-approver signs, broadcaster submits (recipient hard-coded)
 //   2. temporarily whitelist ERC20 transfer -> {stock, tUSDC}, owner-approver only
-//   3. account.transfer(v2, bal)                owner-approver signs
-//   4. remove the transfer targets again and de-whitelist v1 for every vault selector
+//   3. account.transfer(next, bal)                owner-approver signs
+//   4. remove the transfer targets again and de-whitelist prev for every vault selector
 // The agent key never holds any permission used here.
 import { encodeAbiParameters, parseAbiParameters, toFunctionSelector, type Address, type Hex } from "viem";
 import {
@@ -29,19 +29,19 @@ async function ownerCall(b: Blox, target: Address, selector: Hex, params: Hex, o
 
 for (const t of ["TSLA", "AMD"]) {
   const account = env(`ACCOUNT_${t}`) as Address;
-  const v1 = env(`VAULT_${t}_V1`) as Address;
-  const v2 = env(`VAULT_${t}`) as Address;
+  const prev = env(`VAULT_${t}_PREV`) as Address;
+  const next = env(`VAULT_${t}`) as Address;
   const tokens = [env(`STOCK_${t}`), env("TUSDC")] as Address[];
   const b = new Blox(account);
   const g = b.gc("OWNER_PK");
-  console.log(`\n=== ${t}: ${v1} -> ${v2}`);
+  console.log(`\n=== ${t}: ${prev} -> ${next}`);
 
-  // 1. v1 -> account
+  // 1. prev -> account
   for (const tok of tokens) {
-    const amt = await bal(tok, v1);
+    const amt = await bal(tok, prev);
     if (amt === 0n) continue;
-    await ownerCall(b, v1, sel("returnToAccount"), encodeAbiParameters(parseAbiParameters("address, uint256"), [tok, amt]),
-      VAULT_FNS.returnToAccount.op, `v1.returnToAccount ${tok.slice(0, 8)} ${amt}`);
+    await ownerCall(b, prev, sel("returnToAccount"), encodeAbiParameters(parseAbiParameters("address, uint256"), [tok, amt]),
+      VAULT_FNS.returnToAccount.op, `prev.returnToAccount ${tok.slice(0, 8)} ${amt}`);
   }
 
   // 2. owner-only treasury transfer, whitelisted to the two tokens
@@ -61,20 +61,20 @@ for (const t of ["TSLA", "AMD"]) {
     catch (e) { console.log(`  · ${label}: ${/Exists/i.test(explain(e)) ? "already granted" : explain(e)}`); }
   }
 
-  // 3. account -> v2
+  // 3. account -> next
   for (const tok of tokens) {
     const amt = await bal(tok, account);
     if (amt === 0n) continue;
-    await ownerCall(b, tok, TRANSFER, encodeAbiParameters(parseAbiParameters("address, uint256"), [v2, amt]),
-      "CURFEW_TREASURY", `account.transfer ${tok.slice(0, 8)} -> v2 ${amt}`);
+    await ownerCall(b, tok, TRANSFER, encodeAbiParameters(parseAbiParameters("address, uint256"), [next, amt]),
+      "CURFEW_TREASURY", `account.transfer ${tok.slice(0, 8)} -> next ${amt}`);
   }
 
   // 4. lock it back down
   const remove = [
     ...tokens.map((tok) => ({ actionType: GuardConfigActionType.REMOVE_TARGET_FROM_WHITELIST, data: encodeRemoveTargetFromWhitelist(rhPublic as any, GUARD_DEFS, TRANSFER, tok) })),
-    ...(Object.keys(VAULT_FNS) as VaultFn[]).map((f) => ({ actionType: GuardConfigActionType.REMOVE_TARGET_FROM_WHITELIST, data: encodeRemoveTargetFromWhitelist(rhPublic as any, GUARD_DEFS, sel(f), v1) })),
+    ...(Object.keys(VAULT_FNS) as VaultFn[]).map((f) => ({ actionType: GuardConfigActionType.REMOVE_TARGET_FROM_WHITELIST, data: encodeRemoveTargetFromWhitelist(rhPublic as any, GUARD_DEFS, sel(f), prev) })),
   ];
-  await b.guardBatch(remove, "remove transfer targets + de-whitelist v1 vault");
+  await b.guardBatch(remove, "remove transfer targets + de-whitelist prev vault");
 
-  for (const tok of tokens) console.log(`  v2 ${tok.slice(0, 8)} balance: ${await bal(tok, v2)}`);
+  for (const tok of tokens) console.log(`  next ${tok.slice(0, 8)} balance: ${await bal(tok, next)}`);
 }
