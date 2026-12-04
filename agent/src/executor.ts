@@ -10,6 +10,7 @@ import { vaultAbi, usdToSqrtPriceX96 } from "./chain.js";
 import { CFG, type TickerCfg } from "./config.js";
 import type { Plan } from "./policy.js";
 import { logAction } from "./log.js";
+import { rhSerial } from "./queue.js";
 
 const broadcaster = () => key("BROADCASTER_PK").address;
 const enc = (types: string, vals: unknown[]) => encodeAbiParameters(parseAbiParameters(types), vals as any);
@@ -25,7 +26,8 @@ function callFor(p: Plan, reasonHash: Hex): { fn: VaultFn; args: Hex } {
 }
 
 /** Fresh reference price for the vault's redeploy deviation check, posted by the separate reporter key. */
-export async function postReference(c: TickerCfg, usd: number) {
+export const postReference = (c: TickerCfg, usd: number) => rhSerial(() => postReferenceRaw(c, usd));
+async function postReferenceRaw(c: TickerCfg, usd: number) {
   if (CFG.dryRun) return;
   const hash = await rhWallet("PRICE_REPORTER_PK").writeContract({
     address: c.vault, abi: vaultAbi, functionName: "postReferencePrice", args: [usdToSqrtPriceX96(usd, c.stockIs0)],
@@ -33,7 +35,8 @@ export async function postReference(c: TickerCfg, usd: number) {
   await rhPublic.waitForTransactionReceipt({ hash });
 }
 
-export async function execute(c: TickerCfg, p: Plan, reason: string, source: "code" | "llm"): Promise<boolean> {
+export const execute = (c: TickerCfg, p: Plan, reason: string, source: "code" | "llm") => rhSerial(() => executeRaw(c, p, reason, source));
+async function executeRaw(c: TickerCfg, p: Plan, reason: string, source: "code" | "llm"): Promise<boolean> {
   const reasonHash = keccak256(toBytes(reason));
   const { fn, args } = callFor(p, reasonHash);
   const base = { ticker: c.ticker, action: p.kind, reason, reasonHash, source, plan: jsonable(p) };
@@ -66,7 +69,8 @@ export async function execute(c: TickerCfg, p: Plan, reason: string, source: "co
 }
 
 /** Owner approval of a held request (used by the owner panel / judge "approve held redeploy"). */
-export async function approveHeld(c: TickerCfg, txId: bigint) {
+export const approveHeld = (c: TickerCfg, txId: bigint) => rhSerial(() => approveHeldRaw(c, txId));
+async function approveHeldRaw(c: TickerCfg, txId: bigint) {
   const b = new Blox(c.account);
   const metaTx = await b.signExisting("OWNER_SIGNER_PK", txId, GC.APPROVE_TIMELOCK_EXECUTION_META_SELECTOR as Hex, TxAction.SIGN_META_APPROVE);
   const res = await b.gc("BROADCASTER_PK").approveTimeLockExecutionWithMetaTx(metaTx, { from: broadcaster(), gas: 6_000_000n });

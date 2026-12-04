@@ -157,7 +157,7 @@ async function tickOnce(c: TickerCfg, refs: Record<string, number>, events: CalE
   save();
 }
 
-async function loop() {
+export async function loop() {
   const cfgs = TICKERS.map(tickerCfg);
   console.log(`Curfew agent: ${TICKERS.join(", ")}  loop ${CFG.loopSec}s${CFG.dryRun ? "  (DRY RUN: nothing is sent)" : ""}`);
   const once = process.argv.includes("--once");
@@ -176,4 +176,4 @@ async function loop() {
   }
 }
 
-loop();
+if (process.argv[1]?.endsWith("main.ts")) loop();

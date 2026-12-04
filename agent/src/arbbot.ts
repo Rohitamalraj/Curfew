@@ -6,6 +6,7 @@ import { rhPublic, rhWallet, key, env, explorerTx } from "../../scripts/src/env.
 import { TICKERS, tickerCfg, USDC, type TickerCfg } from "./config.js";
 import { readChain, usdToSqrtPriceX96 } from "./chain.js";
 import { referencePrices, divergenceBps } from "./prices.js";
+import { rhSerial } from "./queue.js";
 
 const ROUTER = env("ARB_ROUTER") as Address;
 const MIN_BPS = Number(process.env.ARB_MIN_BPS ?? 25);
@@ -30,7 +31,8 @@ const routerAbi = [
 
 const bal = (t: Address) => rhPublic.readContract({ address: t, abi: erc20, functionName: "balanceOf", args: [me] }) as Promise<bigint>;
 
-async function send(req: any) {
+export const send = (req: any) => rhSerial(() => sendRaw(req));
+async function sendRaw(req: any) {
   const hash = await w.writeContract(req);
   const r = await rhPublic.waitForTransactionReceipt({ hash });
   if (r.status !== "success") throw new Error(`reverted ${explorerTx(hash)}`);
@@ -66,6 +68,7 @@ async function arb(c: TickerCfg, ref: number) {
   console.log(`${c.ticker.padEnd(5)} pool $${s.poolUsd.toFixed(2)} -> $${after.poolUsd.toFixed(2)} (ref $${ref.toFixed(2)}, ${payStock ? "sold stock" : "bought stock"}, ${raisesRaw ? "raw up" : "raw down"})  ${explorerTx(hash)}`);
 }
 
+export async function startArb(once = false) {
 const cfgs = TICKERS.map(tickerCfg);
 for (const c of cfgs) await ensureSetup(c);
 console.log(`arb bot ${me}: ${TICKERS.join(", ")}  min ${MIN_BPS}bps  max $${MAX_USD}/swap`);
@@ -76,6 +79,9 @@ for (;;) {
   } catch (e) {
     console.error(`arb loop: ${(e as Error).message}`);
   }
-  if (process.argv.includes("--once")) break;
+  if (once) break;
   await new Promise((r) => setTimeout(r, LOOP_SEC * 1000));
 }
+}
+export { ensureSetup, me as arbAddress, ROUTER, keyTuple };
+if (process.argv[1]?.endsWith("arbbot.ts")) startArb(process.argv.includes("--once"));

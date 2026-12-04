@@ -7,6 +7,7 @@ import { readMandate, type Policy } from "../../scripts/src/ens/mandate.js";
 import { rhPublic, rhWallet, key, env, explorerTx } from "../../scripts/src/env.js";
 import { TICKERS } from "./config.js";
 import { logAction } from "./log.js";
+import { rhSerial } from "./queue.js";
 
 const LOOP_SEC = Number(process.env.RELAYER_LOOP_SEC ?? 8);
 const reg = env("MANDATE_REGISTRY") as Address;
@@ -48,21 +49,25 @@ async function tick(T: string) {
   const d = plan(ens.operator, key(`AGENT_SIGNER_PK_${T}`).address, ens.policy, cur);
   if (d.kind === "NONE") return;
   const t0 = Date.now();
-  const hash = d.kind === "REVOKE"
-    ? await w.writeContract({ address: gateway, abi, functionName: "relayerRevoke", args: [ens.node] })
-    : await w.writeContract({ address: gateway, abi, functionName: "relayerTighten", args: [ens.node, d.m] });
-  const r = await rhPublic.waitForTransactionReceipt({ hash });
-  if (r.status !== "success") throw new Error(`reverted ${explorerTx(hash)}`);
+  const hash = await rhSerial(async () => {
+    const h = d.kind === "REVOKE"
+      ? await w.writeContract({ address: gateway, abi, functionName: "relayerRevoke", args: [ens.node] })
+      : await w.writeContract({ address: gateway, abi, functionName: "relayerTighten", args: [ens.node, d.m] });
+    const r = await rhPublic.waitForTransactionReceipt({ hash: h });
+    if (r.status !== "success") throw new Error(`reverted ${explorerTx(h)}`);
+    return h;
+  });
   const msg = `${d.why}: mirrored to Robinhood Chain in ${((Date.now() - t0) / 1000).toFixed(1)}s (fast path)`;
   logAction({ ticker: T, action: `RELAYER_${d.kind}`, status: "EXECUTED", source: "relayer", reason: msg, tx: hash, url: explorerTx(hash) });
   console.log(`  ${T} ${d.kind}: ${msg}  ${explorerTx(hash)}`);
 }
 
-if (process.argv[1]?.includes("relayer")) {
+export async function startRelayer(once = false) {
   console.log(`relayer ${key("RELAYER_PK").address}: ${TICKERS.join(", ")} every ${LOOP_SEC}s (revoke/tighten only)`);
   for (;;) {
     for (const T of TICKERS) await tick(T).catch((e) => console.error(`${T} relayer: ${(e as Error).message.slice(0, 160)}`));
-    if (process.argv.includes("--once")) break;
+    if (once) break;
     await new Promise((r) => setTimeout(r, LOOP_SEC * 1000));
   }
 }
+if (process.argv[1]?.endsWith("relayer.ts")) startRelayer(process.argv.includes("--once"));

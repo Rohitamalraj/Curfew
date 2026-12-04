@@ -8,6 +8,7 @@ import { dns } from "../../scripts/src/ens/setupTicker.js";
 import { env } from "../../scripts/src/env.js";
 import { CFG } from "./config.js";
 import { DATA_DIR } from "./log.js";
+import { sepSerial } from "./queue.js";
 
 const last: Record<string, { status?: string; reportAt?: number }> = {};
 const REPORT_EVERY_MS = 15 * 60_000;
@@ -43,6 +44,6 @@ export function publish(ticker: string, status: string, positionValueUsd: number
   s.status = status; s.reportAt = Date.now();
   (async () => {
     for (const [k, v] of writes)
-      await send(`AGENT_SIGNER_PK_${ticker}`, { address: resolver, abi: ABI.resolver, functionName: "setText", args: [dns(name), k, v] });
+      await sepSerial(() => send(`AGENT_SIGNER_PK_${ticker}`, { address: resolver, abi: ABI.resolver, functionName: "setText", args: [dns(name), k, v] }));
   })().catch((e) => { Object.assign(s, prev); console.error(`${ticker} ens publish: ${(e as Error).message.slice(0, 120)}`); });
 }
