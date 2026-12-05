@@ -72,9 +72,9 @@ Emergency pulls are plain code and never wait for the LLM. Untrusted headlines c
 - Agent sizing and range math: [`agent/src/policy.ts`](../agent/src/policy.ts), [`agent/src/chain.ts`](../agent/src/chain.ts)
 
 ## Forms (complete before submitting)
-- [ ] Bloxchain Builder Feedback Form: https://forms.gle/DKkTisEkeEeh7nay7 (repo URL + FEEDBACK.md link).
+- [x] Bloxchain Builder Feedback Form: https://forms.gle/DKkTisEkeEeh7nay7 (repo URL + FEEDBACK.md link).
       Write-up line: "We completed the Bloxchain Builder Feedback Form."
-- [ ] Uniswap Developer Feedback Form: https://developers.uniswap.org/hackathon-feedback (FEEDBACK.md link)
+- [x] Uniswap Developer Feedback Form: https://developers.uniswap.org/hackathon-feedback (FEEDBACK.md link)
 
 ---
 
