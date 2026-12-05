@@ -1,0 +1,46 @@
+{
+  "TSLA": {
+    "at": "2026-12-05T10:58:50.526Z",
+    "status": "ACTIVE, wide (weekend)",
+    "mode": "NORMAL",
+    "session": "WEEKEND",
+    "ref": 407.305,
+    "pool": 407.3619750867442,
+    "divergenceBps": 1.3988310171546308,
+    "positionValueUsd": 19.904845,
+    "range": [
+      214620,
+      217620
+    ],
+    "liquidity": "6826198285926",
+    "mandateActive": true,
+    "heldPending": true,
+    "nextEvent": {
+      "type": "EARNINGS",
+      "time": "2027-01-26T21:05:00Z",
+      "note": "Q4 2026 EPS est 0.4716"
+    }
+  },
+  "AMD": {
+    "at": "2026-12-05T10:58:51.317Z",
+    "status": "WIDENED until Sat 06:04 ET (AMD earnings)",
+    "mode": "DERISKED",
+    "session": "WEEKEND",
+    "ref": 447.47,
+    "pool": 447.0173996159403,
+    "divergenceBps": 10.114653140092864,
+    "positionValueUsd": 2.237297,
+    "range": [
+      -221340,
+      -209340
+    ],
+    "liquidity": "204146990480",
+    "mandateActive": true,
+    "heldPending": true,
+    "nextEvent": {
+      "type": "EARNINGS",
+      "time": "2027-02-01T21:05:00Z",
+      "note": "Q4 2026 EPS est 2.9756"
+    }
+  }
+}

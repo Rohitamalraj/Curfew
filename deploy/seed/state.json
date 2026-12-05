@@ -1,0 +1,14 @@
+{
+  "TSLA": {
+    "mode": "NORMAL",
+    "heldPending": true,
+    "eventTime": "2026-12-04T22:22:03.537Z"
+  },
+  "AMD": {
+    "mode": "DERISKED",
+    "heldPending": true,
+    "eventTime": "2026-12-05T10:49:50.707Z",
+    "eventId": "manual-1796467670709",
+    "eventLabel": "AMD earnings"
+  }
+}

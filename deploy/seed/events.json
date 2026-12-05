@@ -1,0 +1,38 @@
+[
+  {
+    "ticker": "TSLA",
+    "type": "EARNINGS",
+    "severity": "HIGH",
+    "time": "2026-12-04T19:39:44.863Z",
+    "note": "demo: TSLA Q4 earnings",
+    "id": "manual-1796412584865",
+    "source": "manual"
+  },
+  {
+    "ticker": "TSLA",
+    "type": "EARNINGS",
+    "severity": "HIGH",
+    "time": "2026-12-04T22:22:03.537Z",
+    "note": "TSLA earnings (rehearsal)",
+    "id": "manual-1796422803539",
+    "source": "manual"
+  },
+  {
+    "ticker": "AMD",
+    "type": "EARNINGS",
+    "severity": "HIGH",
+    "time": "2026-12-05T10:15:26.898Z",
+    "note": "AMD earnings (rehearsal)",
+    "id": "manual-1796465606899",
+    "source": "manual"
+  },
+  {
+    "ticker": "AMD",
+    "type": "EARNINGS",
+    "severity": "HIGH",
+    "time": "2026-12-05T10:49:50.707Z",
+    "note": "AMD earnings (rehearsal)",
+    "id": "manual-1796467670709",
+    "source": "manual"
+  }
+]
