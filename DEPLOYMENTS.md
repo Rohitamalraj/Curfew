@@ -150,3 +150,14 @@ to v2 → transfer targets removed and v1 de-whitelisted. Each selector is now w
 | CurfewVault | create | [0x8609680091…](https://explorer.testnet.chain.robinhood.com/tx/0x86096800917682f27f37b416da1c879b6da5934abfd2708b98210c1c3c3d2438) |
 | CurfewVault | create | [0x100a917d8f…](https://explorer.testnet.chain.robinhood.com/tx/0x100a917d8f4747b153a346bab7a041e665c2fda0d5bc1952008cf9f67dce8f17) |
 | CurfewArbRouter | create | [0xdd3c5c9349…](https://explorer.testnet.chain.robinhood.com/tx/0xdd3c5c934916bae5180ec9afde4fdd1dcb291ab0ec054ce9fbf0fc4ef96ce93a) |
+
+## Full demo rehearsal (AMD, 2026-12-05): every step passed
+| Step | Result | Tx |
+|---|---|---|
+| HIGH earnings scheduled | agent widened + pulled before the event | [widen](https://explorer.testnet.chain.robinhood.com/tx/0x20ba5dde015e8c9292a2e04f0d74991400f0a56aa24084c1f0b3cfacb78fbe9a), [pull](https://explorer.testnet.chain.robinhood.com/tx/0x7ca91b1fb0f4975c946bb2dd2450f2c628ae19b5c7f70f647593b64492b5e71b) |
+| Informed trader buys $300 | pool $447.20 -> $454.50 | [trade](https://explorer.testnet.chain.robinhood.com/tx/0x20c1cf53aa04a19970c6b73617beceeab7aebdc38d65b379bc3be5e0cbb5ee82) |
+| Prompt-injection headline | only de-risked | [widen](https://explorer.testnet.chain.robinhood.com/tx/0x59838c7e321e8a20fe93d879fced99b7a5e5468243b732bf2562ff9e209256f0) |
+| Agent raises its own cap | ENS EAC rejected | [tx](https://sepolia.etherscan.io/tx/0x5ae405163b9f887d100eeee7bfec8804546a33f17d022f0abee0f8a6fe94553e) |
+| Agent sends AMD to 0xdEaD | Bloxchain rejected | [tx](https://explorer.testnet.chain.robinhood.com/tx/0x641bc7a84a580b22b2228e3dc84d4f8ad7539021c0f9b7f663d1c48e77a23082) |
+| Post-event redeploy | small instant + large HELD | [instant](https://explorer.testnet.chain.robinhood.com/tx/0xd42a92ca7298fc138ca0a8a5f50ae66509564f2602be1065530b9a14fbdadfe3), [held request](https://explorer.testnet.chain.robinhood.com/tx/0xd6fde03474f6085edb5838784d7d79b949158d1b551d4720f9ff971f71e14e79) |
+| Owner approves held tx 103 | executed, position $2000 | [approve](https://explorer.testnet.chain.robinhood.com/tx/0x23a997008978a617e29a01a46e426e9efde32b05d9f6de7102931579c983b768) |
