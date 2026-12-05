@@ -88,4 +88,4 @@ if (WORKERS.includes("arb")) supervise("arb", () => startArb());
 
 const sample = () => buildState(true).then(record).catch((e) => console.error(`history: ${(e as Error).message.slice(0, 120)}`));
 sample();
-setInterval(sample, 20_000);
+setInterval(sample, 30_000);

@@ -62,7 +62,7 @@ export function resetBaseline(snap: Record<string, { curfew: Hold; passive: Hold
 
 let cache: { at: number; data: any } | null = null;
 export async function buildState(force = false) {
-  if (!force && cache && Date.now() - cache.at < 4000) return cache.data;
+  if (!force && cache && Date.now() - cache.at < 10_000) return cache.data;
   const [refs, events] = await Promise.all([referencePrices().catch(() => ({} as Record<string, number>)), allEvents(TICKERS).catch(() => [])]);
   const status = readJson("status.json", {});
   const actions = readLines("actions.jsonl");

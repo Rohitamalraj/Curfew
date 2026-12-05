@@ -60,7 +60,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <nav className="md:hidden flex gap-1 px-3 pb-2 overflow-x-auto text-[14px]">
-            {[["/app", "Overview"], ["/app/tsla", "TSLA"], ["/app/amd", "AMD"], ["/app/identity", "ENS"], ["/app/judge", "Try it"]].map(([h, l]) => (
+            {[["/app", "Overview"], ...(st?.fleet ?? [{ ticker: "TSLA" }, { ticker: "AMD" }]).map((f: any) => [`/app/${f.ticker.toLowerCase()}`, f.ticker]), ["/app/identity", "ENS"], ["/app/judge", "Try it"]].map(([h, l]) => (
               <Link key={h} href={h} className={`px-3 py-1.5 rounded-full whitespace-nowrap ${path === h ? "bg-pink-soft font-semibold" : "text-muted"}`}>{l}</Link>
             ))}
           </nav>
