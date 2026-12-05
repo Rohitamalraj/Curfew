@@ -1,11 +1,63 @@
 @import "tailwindcss";
 
+/* Curfew design tokens: light, high-contrast fintech. Lime accent on deep forest ink. */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --color-lime: #9fe870;
+  --color-lime-soft: #cdffad;
+  --color-lime-hover: #8fd85f;
+  --color-forest: #163300;
+  --color-forest-deep: #0e1f00;
+  --color-ink: #0e0f0c;
+  --color-sage: #e8ebe6;
+  --color-sage-2: #f2f4ef;
+  --color-muted: #6a6c66;
+  --color-line: rgba(14, 15, 12, 0.12);
+  --color-pos: #054d28;
+  --color-neg: #cf2929;
+  --color-warn: #ffd11a;
+  --color-sky: #a0e1e1;
+  --color-peach: #ffc091;
 }
 
+html { scroll-behavior: smooth; }
 body {
-  background: #020617;
-  color: #e2e8f0;
+  background: #ffffff;
+  color: var(--color-ink);
+  letter-spacing: -0.006em;
 }
+
+/* Display headline: heavy, uppercase, very tight leading */
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 9999px; font-weight: 600; padding: .7rem 1.4rem; transition: background .15s, transform .15s;
+}
+.btn:active { transform: scale(.98); }
+.btn-forest { background: var(--color-forest); color: var(--color-lime); }
+.btn-forest:hover { background: var(--color-forest-deep); }
+.btn-lime { background: var(--color-lime); color: var(--color-forest); }
+.btn-lime:hover { background: var(--color-lime-hover); }
+.btn-ghost { background: rgba(22, 51, 0, .08); color: var(--color-forest); }
+.btn-ghost:hover { background: rgba(22, 51, 0, .14); }
+
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-plus { transform: rotate(45deg); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: marquee 30s linear infinite; }

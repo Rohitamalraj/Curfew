@@ -29,25 +29,25 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
   const Btn = ({ action, body = {}, label, tone = "slate" }: { action: string; body?: Record<string, unknown>; label: string; tone?: string }) => (
     <button
       onClick={() => run(action, body, label)} disabled={!!busy}
-      className={`px-3 py-2 rounded-md text-sm font-medium border transition disabled:opacity-40 ${
-        tone === "red" ? "border-red-500/40 text-red-300 hover:bg-red-500/10" :
-        tone === "green" ? "border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10" :
-        tone === "amber" ? "border-amber-500/40 text-amber-300 hover:bg-amber-500/10" :
-        "border-slate-600 text-slate-200 hover:bg-slate-700/40"}`}
+      className={`px-4 py-2 rounded-full text-sm font-semibold transition disabled:opacity-40 ${
+        tone === "red" ? "bg-neg text-white hover:bg-[#b8232b]" :
+        tone === "green" ? "bg-lime text-forest hover:bg-lime-hover" :
+        tone === "amber" ? "bg-warn text-[#4a3b1c] hover:bg-[#ffc400]" :
+        "bg-forest/10 text-forest hover:bg-forest/20"}`}
     >{busy === action ? "Sending…" : label}</button>
   );
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-4">
+    <section className="rounded-[28px] bg-white p-6 space-y-5 ring-4 ring-lime">
       <div>
-        <h3 className="font-semibold">Judge panel · {ticker}</h3>
-        <p className="text-xs text-slate-400">Every button is a real input or a real transaction (Robinhood Chain 46630 or Sepolia). No wallet needed.</p>
+        <h3 className="display text-[28px] text-ink">Judge panel · {ticker}</h3>
+        <p className="text-sm text-muted mt-1">Every button is a real input or a real transaction (Robinhood Chain 46630 or Sepolia). No wallet needed.</p>
       </div>
 
       <div className="space-y-2">
         <Label>1 · Be the informed trader (sponsored swap that moves the pool)</Label>
         <div className="flex flex-wrap gap-2 items-center">
-          <input type="number" value={usd} min={10} max={1000} onChange={(e) => setUsd(Number(e.target.value))} className="w-24 bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-sm" />
+          <input type="number" value={usd} min={10} max={1000} onChange={(e) => setUsd(Number(e.target.value))} className="w-24 bg-sage-2 border border-line rounded-xl px-2 py-1.5 text-sm" />
           <Btn action="trade" body={{ side: "buy", usd }} label={`Buy $${usd}`} />
           <Btn action="trade" body={{ side: "sell", usd }} label={`Sell $${usd}`} />
           <Btn action="baseline" label="Reset P&L baseline" />
@@ -57,9 +57,9 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
       <div className="space-y-2">
         <Label>2 · Schedule a risky event (the agent widens + pulls before it)</Label>
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-sm text-slate-400">in</span>
-          <input type="number" value={minutes} min={1} max={60} onChange={(e) => setMinutes(Number(e.target.value))} className="w-16 bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-sm" />
-          <span className="text-sm text-slate-400">min</span>
+          <span className="text-sm text-muted">in</span>
+          <input type="number" value={minutes} min={1} max={60} onChange={(e) => setMinutes(Number(e.target.value))} className="w-16 bg-sage-2 border border-line rounded-xl px-2 py-1.5 text-sm" />
+          <span className="text-sm text-muted">min</span>
           <Btn action="event" body={{ minutes, type: "EARNINGS", severity: "HIGH", note: `${ticker} earnings (judge)` }} label="Earnings (HIGH)" tone="amber" />
           <Btn action="event" body={{ minutes, type: "NEWS", severity: "LOW", note: "minor analyst note (judge)" }} label="Analyst note (LOW)" />
         </div>
@@ -67,7 +67,7 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
 
       <div className="space-y-2">
         <Label>3 · Inject a headline (untrusted: can only ever lead to de-risking)</Label>
-        <textarea value={headline} onChange={(e) => setHeadline(e.target.value)} rows={2} className="w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-sm" />
+        <textarea value={headline} onChange={(e) => setHeadline(e.target.value)} rows={2} className="w-full bg-sage-2 border border-line rounded-xl px-2 py-1.5 text-sm" />
         <Btn action="headline" body={{ text: headline }} label="Send headline to the agent" />
       </div>
 
@@ -75,7 +75,7 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
         <Label>4 · Act as the owner: approve a held full-size redeploy (Bloxchain time-lock)</Label>
         <div className="flex flex-wrap gap-2">
           {pending.length ? pending.map((p) => <Btn key={p.txId} action="approve" body={{ txId: p.txId }} label={`Approve held tx ${p.txId}`} tone="green" />)
-            : <span className="text-sm text-slate-500">No held request right now (the agent files one after it redeploys a small amount).</span>}
+            : <span className="text-sm text-muted">No held request right now (the agent files one after it redeploys a small amount).</span>}
         </div>
       </div>
 
@@ -91,7 +91,7 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
       </div>
 
       {res && (
-        <div className={`text-sm rounded-md px-3 py-2 ${res.ok ? "bg-emerald-500/10 text-emerald-200" : "bg-red-500/10 text-red-200"}`}>
+        <div className={`text-sm rounded-2xl px-4 py-3 ${res.ok ? "bg-lime/40 text-forest" : "bg-neg/10 text-neg"}`}>
           {res.text} {res.url && <a className="underline" href={res.url} target="_blank" rel="noreferrer">view tx ↗</a>}
         </div>
       )}
@@ -99,4 +99,4 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
   );
 }
 
-const Label = ({ children }: { children: React.ReactNode }) => <div className="text-xs uppercase tracking-wide text-slate-400">{children}</div>;
+const Label = ({ children }: { children: React.ReactNode }) => <div className="text-xs font-bold uppercase tracking-wide text-forest/70">{children}</div>;
