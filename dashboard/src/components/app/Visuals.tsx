@@ -146,22 +146,24 @@ export function PnLCompare({ f }: { f: Fleet }) {
     return { loss, per1k, pct: x.vsHodlPct, exposed, value: x.value };
   };
   const c = side("curfew"), q = side("passive");
-  const saved = c.per1k - q.per1k; // per1k is negative for a loss; positive = Curfew lost less per $1,000
   const exposureX = c.exposed > 0 ? q.exposed / c.exposed : Infinity;
-  const maxLoss = Math.max(Math.abs(c.per1k), Math.abs(q.per1k), 0.0001);
 
   return (
     <Card title="Curfew LP vs passive LP" sub={`Same Uniswap pool, measured since ${new Date(p.since).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`}>
-      <div className="rounded-2xl bg-pink-soft p-5 flex flex-wrap items-center gap-x-8 gap-y-3">
+      <div className="rounded-2xl bg-pink-soft p-5 flex flex-wrap items-end gap-x-8 gap-y-4">
         <div>
-          <div className="eyebrow !text-[11px]">VERDICT</div>
-          <div className="display text-[34px] leading-tight mt-1">
-            {saved >= 0 ? <>Curfew lost <em>{usd(saved, 2)}</em> less per $1,000</> : <>Passive is ahead by {usd(-saved, 2)} per $1,000</>}
+          <div className="eyebrow !text-[11px]">EXPOSED TO TRADERS RIGHT NOW</div>
+          <div className="display text-[40px] leading-tight mt-1">
+            {isFinite(exposureX) ? <>Curfew has <em>{exposureX.toFixed(exposureX >= 10 ? 0 : 1)}× less</em> money in the pool</> : <>Curfew has <em>nothing</em> in the pool</>}
+          </div>
+          <div className="text-[14px] text-muted mt-1">
+            {usd(f.chain.position.valueUsd ?? 0, 0)} of {usd(f.curfewHoldings.valueUsd, 0)} ({(c.exposed * 100).toFixed(c.exposed < 0.1 ? 1 : 0)}%) vs the passive LP&apos;s {usd(q.value, 0)} (100%)
           </div>
         </div>
         <div className="ml-auto text-right">
-          <div className="eyebrow !text-[11px]">EXPOSED TO TRADERS</div>
-          <div className="display text-[34px] mt-1">{isFinite(exposureX) ? `${exposureX.toFixed(exposureX >= 10 ? 0 : 1)}× less` : "nothing"}</div>
+          <div className="eyebrow !text-[11px]">RESULT VS JUST HOLDING, PER $1,000</div>
+          <div className="text-[15px] mt-1"><span className="text-muted">Curfew</span> <b className={c.per1k < 0 ? "text-neg" : "text-pos"}>{money(c.per1k)}</b>
+            <span className="text-muted ml-4">Passive</span> <b className={q.per1k < 0 ? "text-neg" : "text-pos"}>{money(q.per1k)}</b></div>
         </div>
       </div>
 
@@ -170,21 +172,21 @@ export function PnLCompare({ f }: { f: Fleet }) {
           <div key={name} className={`rounded-2xl border p-5 ${mine ? "border-pink" : "border-line"}`}>
             <div className="flex items-center justify-between"><span className="font-semibold">{name}</span><span className="text-[13px] text-muted">value {usd(s.value, 0)}</span></div>
             <div className="mt-4">
-              <div className="flex justify-between text-[13px]"><span className="text-muted">Lost to traders (vs holding)</span><b className={s.per1k < 0 ? "text-neg" : "text-pos"}>{money(s.per1k)} / $1k</b></div>
-              <div className="h-2.5 rounded-full bg-surface-2 mt-2 overflow-hidden"><div className={`h-full rounded-full ${mine ? "bg-pink" : "bg-[#b5b5b5]"}`} style={{ width: `${Math.max((Math.abs(s.per1k) / maxLoss) * 100, 2)}%` }} /></div>
-              <div className="text-[12px] text-muted mt-1">{money(s.loss)} total · {s.pct.toFixed(3)}%</div>
-            </div>
-            <div className="mt-4">
               <div className="flex justify-between text-[13px]"><span className="text-muted">Share of money in the pool</span><b>{(s.exposed * 100).toFixed(s.exposed < 0.1 ? 1 : 0)}%</b></div>
-              <div className="h-2.5 rounded-full bg-surface-2 mt-2 overflow-hidden"><div className={`h-full rounded-full ${mine ? "bg-pink" : "bg-[#b5b5b5]"}`} style={{ width: `${Math.max(s.exposed * 100, 1.5)}%` }} /></div>
+              <div className="h-3 rounded-full bg-surface-2 mt-2 overflow-hidden"><div className={`h-full rounded-full transition-all duration-1000 ${mine ? "bg-pink" : "bg-[#b5b5b5]"}`} style={{ width: `${Math.max(s.exposed * 100, 1.5)}%` }} /></div>
+            </div>
+            <div className="mt-4 flex justify-between text-[13px]">
+              <span className="text-muted">Result vs holding</span>
+              <span><b className={s.per1k < 0 ? "text-neg" : "text-pos"}>{money(s.per1k)} / $1k</b> <span className="text-muted">({money(s.loss)} total)</span></span>
             </div>
           </div>
         ))}
       </div>
       <p className="text-[13px] text-muted mt-4">
-        Why it matters: when the pool lags the real price (nights, weekends, earnings), traders buy cheap from LPs and sell back
-        at the real price. A passive LP is always fully exposed. Curfew keeps most of its money out of reach at those moments.
-        Losses are measured against simply holding the same tokens; fees are excluded for both.
+        Why exposure is the number to watch: LPs lose when the real price moves and the pool lags (nights, weekends, earnings),
+        because traders buy cheap from them. A passive LP is always 100% exposed to that. Curfew pulls most of its money out
+        before those moments. The result vs holding can be positive in calm periods, when trades push the pool away from the
+        real price; fees are excluded for both.
       </p>
     </Card>
   );
