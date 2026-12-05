@@ -2,12 +2,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { redact } from "./redact.js";
 
 export const DATA_DIR = process.env.DATA_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data");
 fs.mkdirSync(DATA_DIR, { recursive: true });
-fs.mkdirSync(DATA_DIR, { recursive: true });
 
 export function logAction(entry: Record<string, unknown>) {
+  if (typeof entry.error === "string") entry = { ...entry, error: redact(entry.error) };
   const line = { at: new Date().toISOString(), ...entry };
   fs.appendFileSync(path.join(DATA_DIR, "actions.jsonl"), JSON.stringify(line) + "\n");
   const tag = String(entry.status ?? "").padEnd(8);

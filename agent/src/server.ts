@@ -1,6 +1,7 @@
 // Curfew backend: runs the fleet (agent loop, fast-path relayer, arb bot) and serves the dashboard API.
 //   npx tsx src/server.ts            PORT=8787  WORKERS=agent,relayer,arb (default all)  JUDGE_TOKEN=optional
 import http from "node:http";
+import { redact } from "./redact.js";
 import fs from "node:fs";
 import path from "node:path";
 import { buildState } from "./state.js";
@@ -44,7 +45,7 @@ const lastAt: Record<string, number> = {};
 
 const json = (res: http.ServerResponse, code: number, body: unknown) => {
   res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Headers": "content-type, x-judge-token", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" });
-  res.end(JSON.stringify(body, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
+  res.end(redact(JSON.stringify(body, (_, v) => (typeof v === "bigint" ? v.toString() : v))));
 };
 const readBody = (req: http.IncomingMessage) => new Promise<any>((ok) => {
   let s = ""; req.on("data", (d) => { s += d; if (s.length > 10_000) req.destroy(); });
