@@ -27,7 +27,7 @@ export default function Landing() {
             </p>
             <div className="flex flex-wrap items-center gap-3 mt-9">
               <Link href="/app" className="btn btn-ink text-[17px] !px-6 !py-3.5">Launch the dashboard →</Link>
-              <Link href="/app#judge" className="btn btn-ghost text-[17px] !px-6 !py-3.5">Try to break it</Link>
+              <Link href="/app/judge" className="btn btn-ghost text-[17px] !px-6 !py-3.5">Try to break it</Link>
               <Link href="/how-it-works" className="px-3 text-[16px] text-muted hover:text-pink">How it works ↓</Link>
             </div>
             <ul className="eyebrow grid sm:grid-cols-2 gap-x-6 gap-y-2 mt-10">
@@ -121,7 +121,7 @@ export default function Landing() {
             Every button is a real transaction.
           </p>
           <div className="flex flex-wrap gap-3 justify-center mt-8">
-            <Link href="/app#judge" className="btn btn-pink text-[17px] !px-6 !py-3.5">Open the judge panel</Link>
+            <Link href="/app/judge" className="btn btn-pink text-[17px] !px-6 !py-3.5">Open the judge panel</Link>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="btn btn-ghost text-[17px] !px-6 !py-3.5">Read the code</a>
           </div>
         </div>

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const GITHUB = "https://github.com/Rohitamalraj/Curfew";
 
-export function Logo() {
+export function Logo({ badge = true }: { badge?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5">
       <span className="w-9 h-9 rounded-xl bg-pink grid place-items-center">
@@ -11,7 +11,7 @@ export function Logo() {
         </svg>
       </span>
       <span className="text-[22px] font-semibold tracking-tight">Curfew</span>
-      <span className="eyebrow hidden lg:inline !text-[11px] border border-line rounded px-1.5 py-0.5">ENS-LICENSED</span>
+      {badge && <span className="eyebrow hidden lg:inline !text-[11px] border border-line rounded px-1.5 py-0.5">ENS-LICENSED</span>}
     </Link>
   );
 }

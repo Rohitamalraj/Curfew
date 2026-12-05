@@ -84,7 +84,7 @@ export default function Proof() {
         ))}
         <div className="rounded-[40px] bg-pink-soft text-center px-6 py-16">
           <h2 className="display text-pink text-[44px] md:text-[72px]">Make your own receipts</h2>
-          <Link href="/app#judge" className="btn btn-pink text-lg mt-8">Open the judge panel</Link>
+          <Link href="/app/judge" className="btn btn-pink text-lg mt-8">Open the judge panel</Link>
         </div>
       </main>
       <Footer />
