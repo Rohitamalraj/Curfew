@@ -11,12 +11,12 @@ export default function Landing() {
       {/* Hero: pitch on the left, the agents at work on the right */}
       <section className="relative overflow-hidden">
         <div className="absolute -top-40 right-[-10%] w-[700px] h-[700px] rounded-full bg-pink-soft blur-3xl opacity-70 pointer-events-none" />
-        <div className="relative max-w-[1280px] mx-auto px-5 md:px-10 pt-14 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
+        <div className="relative max-w-[1280px] mx-auto px-5 md:px-10 pt-8 pb-14 grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
           <div className="rise">
             <span className="eyebrow inline-flex items-center gap-2 border border-line rounded-full px-3 py-1.5 bg-white">
               <i className="w-2 h-2 rounded-full bg-pos live-dot" /> AI liquidity agents on Uniswap v4 · Robinhood Chain
             </span>
-            <h1 className="display text-[60px] sm:text-[80px] lg:text-[88px] mt-7">
+            <h1 className="display text-[60px] sm:text-[80px] lg:text-[88px] mt-5">
               Liquidity that <em>sleeps</em><br />when Wall Street <em>does</em>.
             </h1>
             <p className="text-[19px] leading-[1.6] text-ink/75 max-w-xl mt-7">

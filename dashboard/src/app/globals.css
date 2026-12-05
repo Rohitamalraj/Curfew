@@ -93,3 +93,35 @@ details[open] .faq-plus { transform: rotate(45deg); }
 .flow.out { animation: flow-out 1.6s linear infinite; }
 @keyframes flow-in { 0% { opacity: 0; transform: translate(var(--dx), var(--dy)); } 15%,85% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0); } }
 @keyframes flow-out { 0% { opacity: 0; transform: translate(0, 0); } 15%,85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+
+/* ---------- robot agents (billboards standing on the 3D floor) ---------- */
+.billboard { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: rotateZ(40deg) rotateX(-58deg) translate(-50%, -96%); display: flex; flex-direction: column; align-items: center; }
+.agent-move { transition: left 1.4s cubic-bezier(.4,.1,.2,1), top 1.4s cubic-bezier(.4,.1,.2,1); }
+.agent-move .shadow-blob { left: -32px; top: -32px; width: 64px; height: 64px; }
+.agent-tag { position: absolute; top: 100%; margin-top: 4px; white-space: nowrap; font-family: var(--font-mono); font-size: 10px; background: #fff; border: 1px solid rgba(19,19,19,.08); border-radius: 999px; padding: 1px 7px; color: #131313; }
+.robot { position: relative; }
+.robot-body { overflow: visible; animation: idle 2.4s ease-in-out infinite; }
+.robot.walking .robot-body { animation: hop .5s ease-in-out infinite; }
+@keyframes idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes hop { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+.robot-logo { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: none; }
+.robot.walking .robot-body { will-change: transform; }
+.robot-leg-l, .robot-leg-r, .robot-arm-l, .robot-arm-r { transform-box: fill-box; transform-origin: 50% 0; }
+.robot.walking .robot-leg-l { animation: swing .5s ease-in-out infinite; }
+.robot.walking .robot-leg-r { animation: swing .5s ease-in-out infinite reverse; }
+.robot.walking .robot-arm-l { animation: swing .5s ease-in-out infinite reverse; }
+.robot.walking .robot-arm-r { animation: swing .5s ease-in-out infinite; }
+@keyframes swing { 0%,100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+.robot-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+@keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.robot-antenna { animation: pulse-dot 1.4s ease-in-out infinite; }
+.robot-shield { position: absolute; inset: -14% -22%; border-radius: 50%; border: 2px solid rgba(255,55,199,.55); background: radial-gradient(rgba(255,55,199,.05), rgba(255,55,199,.18)); animation: shield 1.6s ease-in-out infinite; }
+@keyframes shield { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.05); opacity: .6; } }
+
+.wander { animation-duration: 14s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.wander-0 { animation-name: w0; }
+.wander-1 { animation-name: w1; animation-duration: 17s; }
+.wander-2 { animation-name: w2; animation-duration: 12s; }
+@keyframes w0 { 0%,100% { transform: translate(-40px, -150px); } 33% { transform: translate(90px, -130px); } 66% { transform: translate(40px, -170px); } }
+@keyframes w1 { 0%,100% { transform: translate(150px, -10px); } 40% { transform: translate(160px, 90px); } 70% { transform: translate(120px, 30px); } }
+@keyframes w2 { 0%,100% { transform: translate(-150px, 40px); } 50% { transform: translate(-60px, 150px); } }

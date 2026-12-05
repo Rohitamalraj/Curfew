@@ -2,22 +2,25 @@
 import { useEffect, useState } from "react";
 import { getState } from "@/lib/api";
 import { usd } from "@/lib/fmt";
+import Robot from "./Robot";
+import StockLogo from "./StockLogo";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-// One agent per stock, drawn as a 3D cube next to the Uniswap pool (the pink ring).
-// The loop acts out what the real agents do: provide -> widen before earnings -> pull -> redeploy in steps.
+// The live agents (TSLA, AMD) act out the real loop around the Uniswap pool (pink ring):
+// walk in and provide -> raise a shield before earnings (widen) -> step back with the liquidity (pull) -> walk back in (redeploy).
 const PHASES = [
-  { tag: "Market open", doing: "Providing liquidity", range: 110, lift: 0, flow: "in" },
-  { tag: "Earnings in 2 min", doing: "Widening the range", range: 210, lift: 0, flow: "" },
-  { tag: "Earnings now", doing: "Pulled 80% to safety", range: 210, lift: 70, flow: "out" },
-  { tag: "Price settled", doing: "Redeploying in steps", range: 130, lift: 18, flow: "in" },
+  { tag: "Market open", doing: "Providing liquidity", range: 110, dist: 0.45, flow: "in", shield: false },
+  { tag: "Earnings in 2 min", doing: "Widening the range", range: 200, dist: 0.6, flow: "", shield: true },
+  { tag: "Earnings now", doing: "Pulled 80% to safety", range: 200, dist: 1, flow: "out", shield: true },
+  { tag: "Price settled", doing: "Redeploying in steps", range: 130, dist: 0.65, flow: "in", shield: false },
 ] as const;
 
 const AGENTS = [
-  { ticker: "TSLA", x: 95, y: 120, offset: 0 },
-  { ticker: "AMD", x: 315, y: 300, offset: 2 },
+  { ticker: "TSLA", hx: 70, hy: 150, offset: 0 },
+  { ticker: "AMD", hx: 340, hy: 290, offset: 2 },
 ];
+const MINIS = ["AMZN", "NFLX", "PLTR"];
 const POOL = 210;
 
 export default function AgentStage() {
@@ -26,7 +29,7 @@ export default function AgentStage() {
   const [focus, setFocus] = useState(0);
 
   useEffect(() => {
-    const t = setInterval(() => setTick((n) => n + 1), 3200);
+    const t = setInterval(() => setTick((n) => n + 1), 3400);
     const load = () => getState().then(setSt).catch(() => {});
     load(); const l = setInterval(load, 15000);
     return () => { clearInterval(t); clearInterval(l); };
@@ -38,44 +41,47 @@ export default function AgentStage() {
 
   return (
     <div className="relative">
-      {/* card behind, like a stack */}
-      <div className="absolute -top-5 left-10 right-6 h-24 rounded-[28px] bg-white border border-line rotate-[2deg]" />
+      <div className="absolute -top-4 left-10 right-6 h-24 rounded-[28px] bg-white border border-line rotate-[2deg]" />
       <div className="relative rounded-[28px] bg-white border border-line shadow-[0_30px_80px_-30px_rgba(19,19,19,.25)] p-5">
         <div className="flex gap-2">
           {AGENTS.map((x, i) => (
             <button key={x.ticker} onClick={() => setFocus(i)}
-              className={`flex items-center gap-2 rounded-full pl-2 pr-4 py-2 border transition ${i === focus ? "border-pink bg-pink-soft" : "border-line hover:border-ink/20"}`}>
-              <span className="w-8 h-8 rounded-full bg-white border border-line grid place-items-center font-mono text-[11px] font-bold">{x.ticker[0]}</span>
+              className={`flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 border transition ${i === focus ? "border-pink bg-pink-soft" : "border-line hover:border-ink/20"}`}>
+              <span className="w-9 h-9 rounded-full bg-white border border-line grid place-items-center"><StockLogo t={x.ticker} size={20} /></span>
               <span className="font-mono text-sm font-semibold">{x.ticker}</span>
               <span className="text-sm text-muted">{usd(fleet(x.ticker)?.chain?.poolUsd)}</span>
             </button>
           ))}
         </div>
 
-        <div className="stage h-[330px] mt-2">
+        <div className="stage h-[340px] mt-2">
           <div className="plane">
             <div className="grid-floor" />
             <div className="pool" />
+
+            {/* background agents wandering the floor */}
+            {MINIS.map((t, i) => (
+              <div key={t} className={`slot wander wander-${i}`} style={{ left: POOL, top: POOL }}>
+                <div className="billboard"><div className="opacity-70"><Robot t={t} size={44} walking delay={i * 0.3} /></div></div>
+              </div>
+            ))}
+
             {AGENTS.map((x, i) => {
               const ph = phaseOf(i);
-              const dx = `${x.x - POOL}px`, dy = `${x.y - POOL}px`;
+              const px = POOL + (x.hx - POOL) * ph.dist, py = POOL + (x.hy - POOL) * ph.dist;
+              const dx = `${px - POOL}px`, dy = `${py - POOL}px`;
               return (
                 <div key={x.ticker} className="slot" style={{ left: 0, top: 0 }}>
                   {ph.flow && [0, 1, 2, 3].map((k) => (
                     <span key={k} className={`flow ${ph.flow === "in" ? "in" : "out"}`}
                       style={{ left: POOL, top: POOL, animationDelay: `${k * 0.4}s`, ["--dx" as string]: dx, ["--dy" as string]: dy }} />
                   ))}
-                  <div className="slot" style={{ left: x.x, top: x.y }}>
+                  <div className="slot agent-move" style={{ left: px, top: py }}>
                     <div className="range" style={{ width: ph.range, height: ph.range }} />
-                    <div className="shadow-blob" style={{ transform: `scale(${1 - ph.lift / 140})`, opacity: 1 - ph.lift / 120 }} />
-                    <div className="cube" style={{ transform: `translateZ(${ph.lift}px)` }}>
-                      <div className="cube-bob" style={{ animationDelay: `${i * 0.8}s` }}>
-                        <div className="face n" />
-                        <div className="face w" />
-                        <div className="face s" />
-                        <div className="face e" />
-                        <div className="face top">{x.ticker}</div>
-                      </div>
+                    <div className="shadow-blob" />
+                    <div className="billboard">
+                      <Robot t={x.ticker} size={84} walking={ph.flow !== ""} shield={ph.shield} delay={i * 0.5} />
+                      <div className="agent-tag">{x.ticker.toLowerCase()}.curfew.eth</div>
                     </div>
                   </div>
                 </div>
@@ -90,9 +96,9 @@ export default function AgentStage() {
         <div className="grid grid-cols-3 gap-3">
           <Tile k="Doing now" v={p.doing} />
           <Tile k="Status (live)" v={f ? (f.ens.records["curfew.status"] ?? f.agent?.status ?? "–") : "…"} />
-          <Tile k="Mandate" v={f ? (f.chain.mandate.activeNow ? "🔓 Licensed by ENS" : "🔒 De-risk only") : "…"} />
+          <Tile k="Mandate" v={f ? (f.chain.mandate.activeNow ? "Licensed by ENS" : "De-risk only") : "…"} />
         </div>
-        <p className="eyebrow mt-4 !text-[12px]">Illustration of the agent loop · prices and status live from Robinhood Chain</p>
+        <p className="eyebrow mt-4 !text-[12px]">Illustration of the agent loop · TSLA and AMD prices and status live from Robinhood Chain</p>
       </div>
     </div>
   );
