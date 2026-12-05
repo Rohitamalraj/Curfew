@@ -2,7 +2,7 @@
 
 AI agents that provide tokenized-stock liquidity 24/7: they can always make your liquidity safer, never riskier without your permission, and their ENS name is their license to act.
 
-**Live demo:** https://curfew-demo.onrender.com (dashboard + judge panel; free instance, first load may take ~1 min if it was asleep)
+**Live demo:** https://curfew-beryl.vercel.app (site + dashboard + judge panel at /app). API and agents: https://curfew-demo.onrender.com (free instance; first load may take ~1 min if it was asleep)
 
 See `Curfew Project Plan.md` for the full design.
 

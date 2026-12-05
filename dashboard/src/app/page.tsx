@@ -31,7 +31,7 @@ export default function Landing() {
         <div className="px-3 md:px-4 pb-4">
           <div className="relative max-w-[1440px] mx-auto rounded-[40px] overflow-hidden bg-forest min-h-[560px] grid place-items-center">
             <div className="absolute inset-0 opacity-30" style={{
-              backgroundImage: "radial-gradient(circle at 20% 30%, #9fe870 0, transparent 40%), radial-gradient(circle at 80% 70%, #a0e1e1 0, transparent 35%)",
+              backgroundImage: "radial-gradient(circle at 20% 30%, #fc72ff 0, transparent 40%), radial-gradient(circle at 80% 70%, #c9d7ff 0, transparent 35%)",
             }} />
             <Ticker />
             <div className="relative py-16"><HeroDevice /></div>

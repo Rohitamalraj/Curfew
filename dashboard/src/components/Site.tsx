@@ -7,7 +7,7 @@ export function Logo({ light = false }: { light?: boolean }) {
     <Link href="/" className={`flex items-center gap-2 ${light ? "text-lime" : "text-forest"}`}>
       <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
         <circle cx="13" cy="13" r="12" fill="currentColor" />
-        <path d="M17.5 6.5a7.5 7.5 0 1 0 0 13 6 6 0 1 1 0-13z" fill={light ? "#163300" : "#9fe870"} />
+        <path d="M17.5 6.5a7.5 7.5 0 1 0 0 13 6 6 0 1 1 0-13z" fill={light ? "#3d0a3a" : "#fc72ff"} />
       </svg>
       <span className="font-[family-name:var(--font-display)] font-black text-2xl tracking-tight">curfew</span>
     </Link>

@@ -220,10 +220,10 @@ function Trust({ st, f }: { st: State; f: any }) {
 
 const Legend = () => (
   <div className="flex flex-wrap gap-4 text-sm text-muted mt-3">
-    <span><i className="inline-block w-4 h-1 rounded bg-[#e08a00] align-middle mr-1.5" />reference (24/7)</span>
+    <span><i className="inline-block w-4 h-1 rounded bg-[#7b61ff] align-middle mr-1.5" />reference (24/7)</span>
     <span><i className="inline-block w-4 h-1 rounded bg-forest align-middle mr-1.5" />Uniswap v4 pool</span>
     <span><i className="inline-block w-4 h-3 rounded bg-lime align-middle mr-1.5" />Curfew range</span>
-    <span><i className="inline-block w-4 h-3 rounded bg-[#b9bfb4]/60 align-middle mr-1.5" />passive range</span>
+    <span><i className="inline-block w-4 h-3 rounded bg-[#d9c6d6]/60 align-middle mr-1.5" />passive range</span>
   </div>
 );
 const Card = ({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) => (

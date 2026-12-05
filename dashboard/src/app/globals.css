@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
-/* Curfew design tokens: light, high-contrast fintech. Lime accent on deep forest ink. */
+/* Curfew design tokens: light, high-contrast fintech. Uniswap-style pink accent on deep plum ink. */
 @theme inline {
   --font-sans: var(--font-inter);
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 
-  --color-lime: #9fe870;
-  --color-lime-soft: #cdffad;
-  --color-lime-hover: #8fd85f;
-  --color-forest: #163300;
-  --color-forest-deep: #0e1f00;
+  --color-lime: #fc72ff;
+  --color-lime-soft: #ffd6fd;
+  --color-lime-hover: #f04ff4;
+  --color-forest: #3d0a3a;
+  --color-forest-deep: #2a0627;
   --color-ink: #0e0f0c;
-  --color-sage: #e8ebe6;
-  --color-sage-2: #f2f4ef;
-  --color-muted: #6a6c66;
+  --color-sage: #f0e6ef;
+  --color-sage-2: #fbf5fa;
+  --color-muted: #6b6470;
   --color-line: rgba(14, 15, 12, 0.12);
-  --color-pos: #054d28;
+  --color-pos: #c40fbf;
   --color-neg: #cf2929;
   --color-warn: #ffd11a;
-  --color-sky: #a0e1e1;
+  --color-sky: #c9d7ff;
   --color-peach: #ffc091;
 }
 
@@ -48,8 +48,8 @@ body {
 .btn-forest:hover { background: var(--color-forest-deep); }
 .btn-lime { background: var(--color-lime); color: var(--color-forest); }
 .btn-lime:hover { background: var(--color-lime-hover); }
-.btn-ghost { background: rgba(22, 51, 0, .08); color: var(--color-forest); }
-.btn-ghost:hover { background: rgba(22, 51, 0, .14); }
+.btn-ghost { background: rgba(61, 10, 58, .08); color: var(--color-forest); }
+.btn-ghost:hover { background: rgba(61, 10, 58, .14); }
 
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
