@@ -102,3 +102,13 @@ The dashboard resolves each agent's ENS name in the browser (Universal Resolver 
 governed account from its records. Judge panel: informed-trader swap, schedule event, inject headline, approve held
 redeploy, revoke/restore the ENS mandate, agent-edits-own-policy (EAC rejects), transfer-to-attacker (Bloxchain rejects).
 Optional `JUDGE_TOKEN` on the server gates the panel (set `localStorage.judgeToken` in the browser).
+
+## Uniswap v4 integration (where to verify)
+- [contracts/src/CurfewVault.sol](contracts/src/CurfewVault.sol): L137 `widen`, L154 `pull`, L158 `emergencyPull` (risk-reducing);
+  L165/L170 `redeploy`/`redeployLarge` → L253 `_redeploy` (mandate, cooldown, fresh reference, deviation, total-value cap);
+  L236–240 `DECREASE_LIQUIDITY`+`TAKE_PAIR`; L281 `_reMintFreed` (widen can't add exposure); L295 `_exitAll`
+  (`BURN_POSITION`+`TAKE_PAIR`); L304 `_mint` (`MINT_POSITION`+`SETTLE_PAIR` via Permit2); L206/L215 `getSlot0` valuation
+  and deviation.
+- [contracts/src/CurfewArbRouter.sol](contracts/src/CurfewArbRouter.sol): L44 `swapToPrice`, L55 `swapExactIn`, L72 `unlockCallback` → `PoolManager.swap`.
+
+Submission write-up and video script: [docs/SUBMISSION.md](docs/SUBMISSION.md).

@@ -49,6 +49,11 @@ function context(c: TickerCfg, s: ChainState, ref: number, sess: Session, events
       rangeWidthTicks: s.liquidity > 0n ? s.tickUpper - s.tickLower : 0,
       hasLiquidity: s.liquidity > 0n,
     },
+    vaultFunds: {
+      // everything the agent manages: position + idle tokens in the vault, at the reference price
+      totalUsd: +(s.positionValueUsd + (Number(s.idleStock) / 1e18) * ref + Number(s.idleUsdc) / 1e6).toFixed(2),
+      idleUsd: +((Number(s.idleStock) / 1e18) * ref + Number(s.idleUsdc) / 1e6).toFixed(2),
+    },
     limits: {
       instantRedeployCapUsd: Number(s.mandate.maxRedeploySmall) / 1e6,
       heldRedeployCapUsd: Number(s.mandate.maxRedeployLarge) / 1e6,

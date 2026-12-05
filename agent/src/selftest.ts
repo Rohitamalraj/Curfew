@@ -14,6 +14,10 @@ const base = {
   ticker: c.ticker, nyTime: nyTime(), session: session(), referencePriceUsd: ref, poolPriceUsd: +s.poolUsd.toFixed(2),
   divergenceBps: +divergenceBps(s.poolUsd, ref).toFixed(1),
   position: { valueUsd: +s.positionValueUsd.toFixed(2), rangeWidthTicks: s.tickUpper - s.tickLower, hasLiquidity: s.liquidity > 0n },
+  vaultFunds: {
+    totalUsd: +(s.positionValueUsd + (Number(s.idleStock) / 1e18) * ref + Number(s.idleUsdc) / 1e6).toFixed(2),
+    idleUsd: +((Number(s.idleStock) / 1e18) * ref + Number(s.idleUsdc) / 1e6).toFixed(2),
+  },
   limits: { instantRedeployCapUsd: Number(s.mandate.maxRedeploySmall) / 1e6, heldRedeployCapUsd: Number(s.mandate.maxRedeployLarge) / 1e6,
     minWidthTicks: s.mandate.minWidthTicks, maxWidthTicks: s.mandate.maxWidthTicks },
 };

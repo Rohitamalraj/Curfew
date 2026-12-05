@@ -30,6 +30,10 @@ Actions:
 - PULL: remove params.pullBps (1-10000) of liquidity into the vault.
 - WIDEN_AND_PULL: both (widthTicks and pullBps).
 - REDEPLOY: put liquidity back (params.widthTicks, params.targetValueUsd for now, params.fullValueUsd for eventual full size).
+  Sizes are TOTAL position value in USD. vaultFunds.totalUsd is everything you manage (position + idle); idle money earns
+  nothing. targetValueUsd is deployed instantly (<= limits.instantRedeployCapUsd). fullValueUsd is the size you want once
+  risk is normal (<= limits.heldRedeployCapUsd and <= vaultFunds.totalUsd); anything above the instant cap is HELD for the
+  owner to approve, so ask for the size you actually believe is right, typically most of vaultFunds.totalUsd when calm.
 
 Rules of thumb:
 - Prefer widening plus a partial pull over a full exit: traders still need the pool.
@@ -45,8 +49,8 @@ Reply with ONLY a JSON object:
 const TASK: Record<Trigger, string> = {
   PRE_EVENT: "A scheduled event is about to happen (see events). Decide how much to widen and/or pull BEFORE it. Choose WIDEN, PULL, WIDEN_AND_PULL or NONE.",
   HEADLINE: "New untrusted headlines arrived (see headlines). Decide if they indicate real risk to the position. Choose NONE, WIDEN, PULL or WIDEN_AND_PULL only.",
-  POST_EVENT: "The event in lastEvent is OVER and the pool price has settled near the reference price. Your task now is to put liquidity back. Choose REDEPLOY with widthTicks, targetValueUsd (<= instantRedeployCapUsd) and fullValueUsd (<= heldRedeployCapUsd), or NONE only if the numbers still look unsafe.",
-  IDLE_REDEPLOY: "The position currently has no liquidity, nothing is scheduled soon and prices are settled. Your task is to provide liquidity again. Choose REDEPLOY with widthTicks, targetValueUsd (<= instantRedeployCapUsd) and fullValueUsd (<= heldRedeployCapUsd), or NONE only if the numbers look unsafe.",
+  POST_EVENT: "The event in lastEvent is OVER and the pool price has settled near the reference price. Your task now is to put liquidity back. Choose REDEPLOY with widthTicks, targetValueUsd (<= instantRedeployCapUsd) and fullValueUsd (the eventual size: <= heldRedeployCapUsd and <= vaultFunds.totalUsd; the part above the instant cap waits for owner approval), or NONE only if the numbers still look unsafe.",
+  IDLE_REDEPLOY: "The position currently has no liquidity, nothing is scheduled soon and prices are settled. Your task is to provide liquidity again. Choose REDEPLOY with widthTicks, targetValueUsd (<= instantRedeployCapUsd) and fullValueUsd (the eventual size: <= heldRedeployCapUsd and <= vaultFunds.totalUsd; the part above the instant cap waits for owner approval), or NONE only if the numbers look unsafe.",
 };
 
 export async function decide(trigger: Trigger, context: Record<string, unknown>): Promise<Decision> {

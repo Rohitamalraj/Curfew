@@ -1,0 +1,14 @@
+**/node_modules
+.git
+.env
+.env.*
+!.env.example
+contracts
+dashboard/.next
+dashboard/out
+agent/data
+docs
+*.md
+Curfew Project Plan.md
+relayer
+arbbot

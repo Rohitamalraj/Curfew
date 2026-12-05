@@ -1,6 +1,8 @@
 // Curfew backend: runs the fleet (agent loop, fast-path relayer, arb bot) and serves the dashboard API.
 //   npx tsx src/server.ts            PORT=8787  WORKERS=agent,relayer,arb (default all)  JUDGE_TOKEN=optional
 import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
 import { buildState } from "./state.js";
 import * as J from "./judge.js";
 import { loop as agentLoop } from "./main.js";
@@ -11,6 +13,26 @@ import { record, history } from "./history.js";
 const PORT = Number(process.env.PORT ?? 8787);
 const WORKERS = (process.env.WORKERS ?? "agent,relayer,arb").split(",").map((s) => s.trim());
 const ORIGIN = process.env.CORS_ORIGIN ?? "*";
+
+// Optional: serve the exported dashboard (dashboard/out) from the same origin, so one URL is the whole demo.
+const STATIC_DIR = process.env.STATIC_DIR ? path.resolve(process.env.STATIC_DIR) : "";
+const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+  ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".txt": "text/plain", ".woff2": "font/woff2", ".map": "application/json" };
+function serveStatic(p: string, res: http.ServerResponse): boolean {
+  const rel = decodeURIComponent(p).replace(/^\/+/, "");
+  const cands = [rel, `${rel}.html`, path.join(rel, "index.html")];
+  for (const c of cands) {
+    const f = path.resolve(STATIC_DIR, c);
+    if (!f.startsWith(STATIC_DIR)) return false; // no path traversal
+    if (fs.existsSync(f) && fs.statSync(f).isFile()) {
+      res.writeHead(200, { "Content-Type": MIME[path.extname(f)] ?? "application/octet-stream",
+        "Cache-Control": f.includes(`${path.sep}_next${path.sep}`) ? "public, max-age=31536000, immutable" : "no-cache" });
+      fs.createReadStream(f).pipe(res);
+      return true;
+    }
+  }
+  return false;
+}
 
 const actions: Record<string, (b: any) => Promise<any>> = {
   event: J.scheduleEvent, headline: J.injectHeadline, approve: J.approve, revoke: J.revoke, restore: J.restore,
@@ -47,6 +69,7 @@ http.createServer(async (req, res) => {
       console.log(`judge ${m[1]} ${JSON.stringify(body).slice(0, 200)}`);
       return json(res, 200, await actions[m[1]](body));
     }
+    if (req.method === "GET" && STATIC_DIR && serveStatic(url.pathname, res)) return;
     json(res, 404, { error: "not found" });
   } catch (e) {
     const msg = (e as Error).message ?? String(e);

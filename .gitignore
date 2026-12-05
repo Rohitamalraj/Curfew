@@ -10,3 +10,4 @@ dist/
 contracts/broadcast/**/dry-run/
 *.log
 agent/data/*
+deploy/seed/

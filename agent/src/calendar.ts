@@ -14,7 +14,7 @@ export interface CalEvent {
   note?: string;
 }
 
-const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data");
+const DATA = process.env.DATA_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data");
 const EVENTS_FILE = path.join(DATA, "events.json");
 let finnhubCache: { at: number; events: CalEvent[] } = { at: 0, events: [] };
 

@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data");
+export const DATA_DIR = process.env.DATA_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data");
+fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 export function logAction(entry: Record<string, unknown>) {
