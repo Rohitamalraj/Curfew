@@ -47,17 +47,17 @@ const GROUPS: { title: string; sub: string; rows: Row[] }[] = [
 ];
 
 const BADGE: Record<Row[0], string> = {
-  allowed: "bg-lime text-forest", held: "bg-warn text-[#4a3b1c]", rejected: "bg-neg text-white", info: "bg-sky text-[#0b4c72]",
+  allowed: "bg-pink text-white", held: "bg-warn text-[#4a3b1c]", rejected: "bg-neg text-white", info: "bg-sky text-[#0b4c72]",
 };
 
 export default function Proof() {
   return (
     <>
       <Nav />
-      <section className="bg-lime">
+      <section className="bg-pink-soft">
         <div className="max-w-[1280px] mx-auto px-5 md:px-10 pt-12 pb-20">
-          <h1 className="display text-forest text-[60px] md:text-[112px]">Don&apos;t trust.<br />Click the tx.</h1>
-          <p className="text-forest text-lg md:text-xl max-w-2xl mt-6">
+          <h1 className="display text-ink text-[60px] md:text-[112px]">Don&apos;t trust.<br />Click the tx.</h1>
+          <p className="text-ink text-lg md:text-xl max-w-2xl mt-6">
             Every claim on this site has an on-chain receipt on Robinhood Chain Testnet or Sepolia.
             Green went through, yellow waited for the owner, red was stopped by the chain.
           </p>
@@ -71,20 +71,20 @@ export default function Proof() {
               <h2 className="display text-ink text-[44px] md:text-[56px]">{g.title}</h2>
               <p className="text-muted mt-3">{g.sub}</p>
             </div>
-            <ul className="rounded-[28px] bg-sage-2 divide-y divide-line overflow-hidden">
+            <ul className="rounded-[28px] bg-surface divide-y divide-line overflow-hidden">
               {g.rows.map(([r, what, url], i) => (
                 <li key={i} className="flex items-center gap-4 px-6 py-4">
                   <span className={`shrink-0 w-[84px] text-center text-xs font-bold uppercase rounded-full py-1 ${BADGE[r]}`}>{r}</span>
                   <span className="flex-1 text-[16px]">{what}</span>
-                  {url ? <a href={url} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-forest underline">tx ↗</a> : <span className="text-sm text-muted">inner revert</span>}
+                  {url ? <a href={url} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-ink underline">tx ↗</a> : <span className="text-sm text-muted">inner revert</span>}
                 </li>
               ))}
             </ul>
           </section>
         ))}
-        <div className="rounded-[40px] bg-forest text-center px-6 py-16">
-          <h2 className="display text-lime text-[44px] md:text-[72px]">Make your own receipts</h2>
-          <Link href="/app#judge" className="btn btn-lime text-lg mt-8">Open the judge panel</Link>
+        <div className="rounded-[40px] bg-pink-soft text-center px-6 py-16">
+          <h2 className="display text-pink text-[44px] md:text-[72px]">Make your own receipts</h2>
+          <Link href="/app#judge" className="btn btn-pink text-lg mt-8">Open the judge panel</Link>
         </div>
       </main>
       <Footer />

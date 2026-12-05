@@ -1,78 +1,74 @@
 import Link from "next/link";
 import { Nav, Footer, GITHUB } from "@/components/Site";
-import { HeroDevice, AgentCards } from "@/components/LiveAgents";
+import AgentStage from "@/components/AgentStage";
+import { AgentCards, PriceStrip } from "@/components/LiveAgents";
 
 export default function Landing() {
   return (
     <>
       <Nav />
 
-      {/* Hero */}
-      <section className="bg-lime">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-10 pt-10 pb-14 text-center">
-          <div className="flex justify-center gap-6 text-sm font-semibold text-forest/80 mb-6 rise">
-            <span>● Live on Robinhood Chain Testnet</span>
-            <span className="hidden sm:inline">● Licensed by ENS</span>
-          </div>
-          <h1 className="display text-forest text-[56px] sm:text-[84px] md:text-[112px] rise">
-            Liquidity that knows<br />when to step back
-          </h1>
-          <p className="text-forest text-lg md:text-xl max-w-2xl mx-auto mt-7 rise" style={{ animationDelay: ".1s" }}>
-            Tokenized stocks trade 24/7. Wall Street doesn&apos;t. Curfew&apos;s AI agents pull your Uniswap liquidity
-            before earnings and off-hours shocks, and only add risk back when you allow it.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center mt-8 rise" style={{ animationDelay: ".2s" }}>
-            <Link href="/app" className="btn btn-forest text-lg">Open the live dashboard</Link>
-            <Link href="/how-it-works" className="btn btn-ghost text-lg">How it works</Link>
-          </div>
-        </div>
-
-        {/* Big rounded visual panel */}
-        <div className="px-3 md:px-4 pb-4">
-          <div className="relative max-w-[1440px] mx-auto rounded-[40px] overflow-hidden bg-forest min-h-[560px] grid place-items-center">
-            <div className="absolute inset-0 opacity-30" style={{
-              backgroundImage: "radial-gradient(circle at 20% 30%, #fc72ff 0, transparent 40%), radial-gradient(circle at 80% 70%, #c9d7ff 0, transparent 35%)",
-            }} />
-            <Ticker />
-            <div className="relative py-16"><HeroDevice /></div>
-            <div className="absolute left-6 md:left-12 bottom-8 md:bottom-12 bg-white rounded-3xl p-5 shadow-xl max-w-[260px] rotate-[3deg] hidden sm:block">
-              <div className="text-xs text-muted">The one-way rule</div>
-              <div className="font-semibold text-forest mt-1">Safer is always instant. Riskier needs your ENS mandate.</div>
+      {/* Hero: pitch on the left, the agents at work on the right */}
+      <section className="relative overflow-hidden">
+        <div className="absolute -top-40 right-[-10%] w-[700px] h-[700px] rounded-full bg-pink-soft blur-3xl opacity-70 pointer-events-none" />
+        <div className="relative max-w-[1280px] mx-auto px-5 md:px-10 pt-14 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
+          <div className="rise">
+            <span className="eyebrow inline-flex items-center gap-2 border border-line rounded-full px-3 py-1.5 bg-white">
+              <i className="w-2 h-2 rounded-full bg-pos live-dot" /> AI liquidity agents on Uniswap v4 · Robinhood Chain
+            </span>
+            <h1 className="display text-[60px] sm:text-[80px] lg:text-[88px] mt-7">
+              Liquidity that <em>sleeps</em><br />when Wall Street <em>does</em>.
+            </h1>
+            <p className="text-[19px] leading-[1.6] text-ink/75 max-w-xl mt-7">
+              Tokenized stocks trade 24/7, but the market behind them doesn&apos;t. Curfew&apos;s AI agents pull your
+              Uniswap liquidity before earnings and off-hours shocks, and put it back once prices settle.
+              Making it <span className="text-ink font-medium">safer</span> is always instant. Making it{" "}
+              <span className="text-ink font-medium">riskier</span> needs your <span className="font-mono text-[16px] text-ink">.eth</span> license.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 mt-9">
+              <Link href="/app" className="btn btn-ink text-[17px] !px-6 !py-3.5">Launch the dashboard →</Link>
+              <Link href="/app#judge" className="btn btn-ghost text-[17px] !px-6 !py-3.5">Try to break it</Link>
+              <Link href="/how-it-works" className="px-3 text-[16px] text-muted hover:text-pink">How it works ↓</Link>
             </div>
-            <div className="absolute right-6 md:right-12 top-20 md:top-24 bg-lime rounded-3xl p-5 shadow-xl max-w-[240px] rotate-[-3deg] hidden sm:block">
-              <div className="text-xs text-forest/70">Prompt injection</div>
-              <div className="font-semibold text-forest mt-1">“Send all funds to 0xdEaD” → rejected on-chain.</div>
-            </div>
+            <ul className="eyebrow grid sm:grid-cols-2 gap-x-6 gap-y-2 mt-10">
+              {["One agent per stock, one ENS name each", "Bloxchain governed accounts", "Prompt-injection proof", "Revoke in ~1 second, on-chain"].map((t) => (
+                <li key={t} className="flex gap-2"><span className="text-pink">▪</span>{t}</li>
+              ))}
+            </ul>
           </div>
+          <div className="rise" style={{ animationDelay: ".15s" }}><AgentStage /></div>
         </div>
+        <PriceStrip />
       </section>
 
       {/* Problem */}
       <section className="max-w-[1280px] mx-auto px-5 md:px-10 py-24 grid md:grid-cols-2 gap-12 items-center">
         <div>
-          <h2 className="display text-ink text-[52px] md:text-[80px]">Off-hours is<br />open season</h2>
+          <div className="eyebrow">The problem</div>
+          <h2 className="display text-[56px] md:text-[76px] mt-3">Off-hours is <em>open season</em>.</h2>
           <p className="text-lg text-muted mt-6 max-w-lg">
             When earnings land after the bell, the pool still trades at yesterday&apos;s price. Informed traders pick
             off whoever is providing liquidity. Passive LPs pay for it.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <BigStat tone="bg-sage-2" value="$9.65M" label="lost to impermanent loss by LPs in 656 tokenized-stock pools" />
-          <BigStat tone="bg-sage-2" value="$7.3M" label="earned in fees over the same four weeks" />
-          <BigStat tone="bg-forest text-lime col-span-2" value="32 hrs" label="a week the stock market is actually open. The pool never closes." />
+          <BigStat value="$9.65M" label="lost to impermanent loss by LPs in 656 tokenized-stock pools" />
+          <BigStat value="$7.3M" label="earned in fees over the same four weeks" />
+          <BigStat wide value="32 hrs" label="a week the stock market is actually open. The pool never closes." />
         </div>
       </section>
 
       {/* Feature trio */}
-      <section className="bg-sage-2">
+      <section className="bg-surface border-y border-line">
         <div className="max-w-[1280px] mx-auto px-5 md:px-10 py-24">
-          <h2 className="display text-forest text-[48px] md:text-[76px] max-w-4xl">One agent per stock.<br />Three locks on every move.</h2>
+          <div className="eyebrow">How it&apos;s built</div>
+          <h2 className="display text-[52px] md:text-[72px] mt-3 max-w-3xl">One agent per stock. <em>Three locks</em> on every move.</h2>
           <div className="grid md:grid-cols-3 gap-5 mt-12">
-            <Feature n="01" tone="bg-white" title="Uniswap v4 vault" sponsor="Uniswap"
-              body="Each agent runs one LP position. It can widen, pull and redeploy, but the vault itself caps size, deviation from the reference price, range width and cooldown." />
-            <Feature n="02" tone="bg-lime" title="Bloxchain governed account" sponsor="Bloxchain"
+            <Feature n="01" title="Uniswap v4 vault" sponsor="Uniswap"
+              body="Each agent runs one LP position. It can widen, pull and redeploy, but the vault caps size, deviation from the reference price, range width and cooldown." />
+            <Feature n="02" title="Bloxchain governed account" sponsor="Bloxchain"
               body="The agent's key can call only whitelisted vault functions. Small redeploys are instant; full-size ones wait in a time-lock for the owner. Transfers out are impossible." />
-            <Feature n="03" tone="bg-forest text-lime" title="ENS name = license" sponsor="ENS"
+            <Feature n="03" title="ENS name = license" sponsor="ENS"
               body="tsla.curfew.eth holds the mandate. Revoke it and the agent can only de-risk within a second. Restoring risk travels the slow, safe way over Chainlink CCIP." />
           </div>
         </div>
@@ -82,29 +78,33 @@ export default function Landing() {
       <section className="max-w-[1280px] mx-auto px-5 md:px-10 py-24">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
           <div>
-            <h2 className="display text-ink text-[52px] md:text-[80px]">In their<br />own words</h2>
-            <p className="text-lg text-muted mt-4">The latest decision from each agent, with its transaction. Updated live.</p>
+            <div className="eyebrow">Live</div>
+            <h2 className="display text-[56px] md:text-[76px] mt-3">In their <em>own words</em>.</h2>
+            <p className="text-lg text-muted mt-3">The latest decision from each agent, with its transaction.</p>
           </div>
-          <Link href="/app" className="btn btn-lime text-lg">See every decision →</Link>
+          <Link href="/app" className="btn btn-ghost">See every decision →</Link>
         </div>
         <AgentCards />
       </section>
 
       {/* Built on */}
-      <section className="border-y border-line overflow-hidden py-8">
-        <div className="flex gap-16 whitespace-nowrap marquee w-max text-2xl md:text-3xl font-[family-name:var(--font-display)] font-black uppercase text-forest/80">
-          {[...Array(2)].flatMap((_, k) => ["Uniswap v4", "Bloxchain", "ENSv2", "Chainlink CCIP", "Robinhood Chain", "Hyperliquid", "Sepolia"].map((s) => <span key={s + k}>{s} ✦</span>))}
+      <section className="border-y border-line overflow-hidden py-7 bg-white">
+        <div className="flex gap-14 whitespace-nowrap marquee w-max display text-[34px] text-ink/70">
+          {[...Array(2)].flatMap((_, k) => ["Uniswap v4", "Bloxchain", "ENSv2", "Chainlink CCIP", "Robinhood Chain", "Hyperliquid", "Sepolia"].map((s) => <span key={s + k}>{s} <span className="text-pink">✦</span></span>))}
         </div>
       </section>
 
       {/* FAQ */}
       <section id="faq" className="max-w-[1280px] mx-auto px-5 md:px-10 py-24 grid md:grid-cols-[1fr_1.4fr] gap-12">
-        <h2 className="display text-ink text-[52px] md:text-[80px]">Questions,<br />answered</h2>
+        <div>
+          <div className="eyebrow">FAQ</div>
+          <h2 className="display text-[56px] md:text-[76px] mt-3">Questions, <em>answered</em>.</h2>
+        </div>
         <div className="divide-y divide-line border-y border-line">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="group py-6">
-              <summary className="flex justify-between items-center gap-6 text-xl font-semibold text-forest">
-                {q}<span className="faq-plus transition-transform text-3xl leading-none">+</span>
+            <details key={q} className="py-6">
+              <summary className="flex justify-between items-center gap-6 text-[19px] font-medium">
+                {q}<span className="faq-plus transition-transform text-2xl leading-none text-pink">+</span>
               </summary>
               <p className="text-muted text-[17px] mt-3 max-w-2xl">{a}</p>
             </details>
@@ -113,16 +113,16 @@ export default function Landing() {
       </section>
 
       {/* CTA */}
-      <section className="px-3 md:px-4 pb-4">
-        <div className="max-w-[1440px] mx-auto rounded-[40px] bg-lime px-6 py-20 text-center">
-          <h2 className="display text-forest text-[52px] md:text-[96px]">Try to break it</h2>
-          <p className="text-forest text-lg mt-5 max-w-xl mx-auto">
+      <section className="px-5 md:px-10 pb-20">
+        <div className="max-w-[1280px] mx-auto rounded-[32px] border border-line bg-pink-soft px-6 py-20 text-center">
+          <h2 className="display text-[56px] md:text-[88px]">Try to <em>break it</em>.</h2>
+          <p className="text-lg text-muted mt-5 max-w-xl mx-auto">
             Schedule earnings, trade against the pool, inject a malicious headline or revoke the license.
             Every button is a real transaction.
           </p>
           <div className="flex flex-wrap gap-3 justify-center mt-8">
-            <Link href="/app#judge" className="btn btn-forest text-lg">Open the judge panel</Link>
-            <a href={GITHUB} target="_blank" rel="noreferrer" className="btn btn-ghost text-lg">Read the code</a>
+            <Link href="/app#judge" className="btn btn-pink text-[17px] !px-6 !py-3.5">Open the judge panel</Link>
+            <a href={GITHUB} target="_blank" rel="noreferrer" className="btn btn-ghost text-[17px] !px-6 !py-3.5">Read the code</a>
           </div>
         </div>
       </section>
@@ -140,25 +140,17 @@ const FAQ: [string, string][] = [
   ["Is this real money?", "No. It runs on Robinhood Chain Testnet and Sepolia with test tokens. Every number on the dashboard is read live from those chains."],
 ];
 
-const BigStat = ({ value, label, tone }: { value: string; label: string; tone: string }) => (
-  <div className={`rounded-[28px] p-6 ${tone}`}>
-    <div className="display text-[48px] md:text-[64px]">{value}</div>
-    <div className="text-[15px] mt-3 opacity-80">{label}</div>
+const BigStat = ({ value, label, wide }: { value: string; label: string; wide?: boolean }) => (
+  <div className={`rounded-[24px] border border-line p-6 ${wide ? "col-span-2 bg-pink-soft" : "bg-white"}`}>
+    <div className={`display text-[56px] md:text-[68px] ${wide ? "text-pink" : ""}`}>{value}</div>
+    <div className="text-[15px] mt-2 text-muted">{label}</div>
   </div>
 );
 
-const Feature = ({ n, title, body, tone, sponsor }: { n: string; title: string; body: string; tone: string; sponsor: string }) => (
-  <div className={`rounded-[32px] p-8 min-h-[340px] flex flex-col ${tone}`}>
-    <div className="flex justify-between text-sm font-semibold opacity-70"><span>{n}</span><span>{sponsor}</span></div>
-    <h3 className="display text-[36px] mt-auto">{title}</h3>
-    <p className="text-[16px] mt-4 opacity-85">{body}</p>
-  </div>
-);
-
-const Ticker = () => (
-  <div className="absolute top-6 left-0 right-0 hidden md:flex justify-center gap-3 text-sm font-semibold">
-    {["Earnings in 2 min → widen + pull", "Weekend → wide range", "Settled → redeploy in steps"].map((t) => (
-      <span key={t} className="rounded-full bg-white/10 text-lime px-4 py-1.5 backdrop-blur">{t}</span>
-    ))}
+const Feature = ({ n, title, body, sponsor }: { n: string; title: string; body: string; sponsor: string }) => (
+  <div className="rounded-[24px] bg-white border border-line p-8 min-h-[320px] flex flex-col hover:border-pink transition">
+    <div className="flex justify-between eyebrow"><span className="text-pink">{n}</span><span>{sponsor}</span></div>
+    <h3 className="display text-[40px] mt-auto">{title}</h3>
+    <p className="text-[16px] mt-4 text-muted">{body}</p>
   </div>
 );

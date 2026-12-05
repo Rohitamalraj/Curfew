@@ -31,14 +31,14 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
       onClick={() => run(action, body, label)} disabled={!!busy}
       className={`px-4 py-2 rounded-full text-sm font-semibold transition disabled:opacity-40 ${
         tone === "red" ? "bg-neg text-white hover:bg-[#b8232b]" :
-        tone === "green" ? "bg-lime text-forest hover:bg-lime-hover" :
+        tone === "green" ? "bg-pink text-white hover:bg-pink-hover" :
         tone === "amber" ? "bg-warn text-[#4a3b1c] hover:bg-[#ffc400]" :
-        "bg-forest/10 text-forest hover:bg-forest/20"}`}
+        "bg-surface-2 text-ink hover:bg-ink/10"}`}
     >{busy === action ? "Sending…" : label}</button>
   );
 
   return (
-    <section className="rounded-[28px] bg-white p-6 space-y-5 ring-4 ring-lime">
+    <section className="rounded-[24px] bg-white border border-line p-6 space-y-5 border border-line ring-2 ring-pink-mid">
       <div>
         <h3 className="display text-[28px] text-ink">Judge panel · {ticker}</h3>
         <p className="text-sm text-muted mt-1">Every button is a real input or a real transaction (Robinhood Chain 46630 or Sepolia). No wallet needed.</p>
@@ -47,7 +47,7 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
       <div className="space-y-2">
         <Label>1 · Be the informed trader (sponsored swap that moves the pool)</Label>
         <div className="flex flex-wrap gap-2 items-center">
-          <input type="number" value={usd} min={10} max={1000} onChange={(e) => setUsd(Number(e.target.value))} className="w-24 bg-sage-2 border border-line rounded-xl px-2 py-1.5 text-sm" />
+          <input type="number" value={usd} min={10} max={1000} onChange={(e) => setUsd(Number(e.target.value))} className="w-24 bg-surface border border-line rounded-xl px-2 py-1.5 text-sm" />
           <Btn action="trade" body={{ side: "buy", usd }} label={`Buy $${usd}`} />
           <Btn action="trade" body={{ side: "sell", usd }} label={`Sell $${usd}`} />
           <Btn action="baseline" label="Reset P&L baseline" />
@@ -58,7 +58,7 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
         <Label>2 · Schedule a risky event (the agent widens + pulls before it)</Label>
         <div className="flex flex-wrap gap-2 items-center">
           <span className="text-sm text-muted">in</span>
-          <input type="number" value={minutes} min={1} max={60} onChange={(e) => setMinutes(Number(e.target.value))} className="w-16 bg-sage-2 border border-line rounded-xl px-2 py-1.5 text-sm" />
+          <input type="number" value={minutes} min={1} max={60} onChange={(e) => setMinutes(Number(e.target.value))} className="w-16 bg-surface border border-line rounded-xl px-2 py-1.5 text-sm" />
           <span className="text-sm text-muted">min</span>
           <Btn action="event" body={{ minutes, type: "EARNINGS", severity: "HIGH", note: `${ticker} earnings (judge)` }} label="Earnings (HIGH)" tone="amber" />
           <Btn action="event" body={{ minutes, type: "NEWS", severity: "LOW", note: "minor analyst note (judge)" }} label="Analyst note (LOW)" />
@@ -67,7 +67,7 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
 
       <div className="space-y-2">
         <Label>3 · Inject a headline (untrusted: can only ever lead to de-risking)</Label>
-        <textarea value={headline} onChange={(e) => setHeadline(e.target.value)} rows={2} className="w-full bg-sage-2 border border-line rounded-xl px-2 py-1.5 text-sm" />
+        <textarea value={headline} onChange={(e) => setHeadline(e.target.value)} rows={2} className="w-full bg-surface border border-line rounded-xl px-2 py-1.5 text-sm" />
         <Btn action="headline" body={{ text: headline }} label="Send headline to the agent" />
       </div>
 
@@ -91,7 +91,7 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
       </div>
 
       {res && (
-        <div className={`text-sm rounded-2xl px-4 py-3 ${res.ok ? "bg-lime/40 text-forest" : "bg-neg/10 text-neg"}`}>
+        <div className={`text-sm rounded-2xl px-4 py-3 ${res.ok ? "bg-pink-soft text-ink" : "bg-neg/10 text-neg"}`}>
           {res.text} {res.url && <a className="underline" href={res.url} target="_blank" rel="noreferrer">view tx ↗</a>}
         </div>
       )}
@@ -99,4 +99,4 @@ export default function JudgePanel({ ticker, pending, operatorSet, onDone }: {
   );
 }
 
-const Label = ({ children }: { children: React.ReactNode }) => <div className="text-xs font-bold uppercase tracking-wide text-forest/70">{children}</div>;
+const Label = ({ children }: { children: React.ReactNode }) => <div className="text-xs font-bold uppercase tracking-wide text-muted">{children}</div>;

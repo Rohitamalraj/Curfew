@@ -21,18 +21,18 @@ export default function PriceChart({ data }: { data: P[] }) {
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <CartesianGrid stroke="#f0e6ef" vertical={false} />
-          <XAxis dataKey="t" tickFormatter={time} stroke="#8d8490" fontSize={11} minTickGap={40} />
-          <YAxis domain={domain} allowDataOverflow stroke="#8d8490" fontSize={11} width={56} tickFormatter={(v) => `$${Number(v).toFixed(0)}`} />
+          <CartesianGrid stroke="#f1f1f1" vertical={false} />
+          <XAxis dataKey="t" tickFormatter={time} stroke="#8a8a8a" fontSize={11} minTickGap={40} />
+          <YAxis domain={domain} allowDataOverflow stroke="#8a8a8a" fontSize={11} width={56} tickFormatter={(v) => `$${Number(v).toFixed(0)}`} />
           <Tooltip
-            contentStyle={{ background: "#fff", border: "1px solid #f0e6ef", borderRadius: 12, fontSize: 12 }}
+            contentStyle={{ background: "#fff", border: "1px solid #f1f1f1", borderRadius: 12, fontSize: 12 }}
             labelFormatter={(t) => `${time(Number(t))} ET`}
             formatter={(v: unknown, n: unknown) => [Array.isArray(v) ? `$${Number(v[0]).toFixed(2)} – $${Number(v[1]).toFixed(2)}` : `$${Number(v).toFixed(2)}`, String(n)]}
           />
-          <Area dataKey="pband" name="Passive LP range" stroke="none" fill="#d9c6d6" fillOpacity={0.35} isAnimationActive={false} connectNulls={false} />
-          <Area dataKey="band" name="Curfew LP range" stroke="#e020e8" strokeOpacity={0.6} fill="#fc72ff" fillOpacity={0.45} isAnimationActive={false} connectNulls={false} />
+          <Area dataKey="pband" name="Passive LP range" stroke="none" fill="#d6d6d6" fillOpacity={0.35} isAnimationActive={false} connectNulls={false} />
+          <Area dataKey="band" name="Curfew LP range" stroke="#ff37c7" strokeOpacity={0.7} fill="#ff37c7" fillOpacity={0.14} isAnimationActive={false} connectNulls={false} />
           <Line dataKey="ref" name="Reference (Hyperliquid 24/7)" stroke="#7b61ff" dot={false} strokeWidth={2} isAnimationActive={false} />
-          <Line dataKey="pool" name="Uniswap v4 pool" stroke="#3d0a3a" dot={false} strokeWidth={2} isAnimationActive={false} />
+          <Line dataKey="pool" name="Uniswap v4 pool" stroke="#131313" dot={false} strokeWidth={2} isAnimationActive={false} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>

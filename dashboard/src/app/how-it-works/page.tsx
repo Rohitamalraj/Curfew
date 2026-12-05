@@ -4,11 +4,11 @@ import { Nav, Footer } from "@/components/Site";
 const STEPS: { tag: string; title: string; body: string; tone: string }[] = [
   { tag: "Before the bell", title: "Read the clock", tone: "bg-white",
     body: "Each agent tracks NYSE sessions and holidays, the earnings calendar and owner-scheduled events. It also follows a 24/7 reference price from Hyperliquid stock perps." },
-  { tag: "Risk ahead", title: "Widen and pull", tone: "bg-lime",
+  { tag: "Risk ahead", title: "Widen and pull", tone: "bg-pink-soft",
     body: "Minutes before earnings, or as the market closes for the weekend, the agent widens its Uniswap v4 range and pulls most of the liquidity. These moves are always instant." },
   { tag: "Things settle", title: "Redeploy in steps", tone: "bg-white",
     body: "Once the pool is back near the reference, the agent puts a small amount back instantly. The full size waits in a Bloxchain time-lock until the owner approves it." },
-  { tag: "Owner says stop", title: "Revoke the name", tone: "bg-forest text-lime",
+  { tag: "Owner says stop", title: "Revoke the name", tone: "bg-pink-soft text-ink",
     body: "Clear the operator record on tsla.curfew.eth. A relayer mirrors it on-chain in about a second, and from then on the agent can only de-risk." },
 ];
 
@@ -23,17 +23,17 @@ export default function HowItWorks() {
   return (
     <>
       <Nav />
-      <section className="bg-lime">
+      <section className="bg-pink-soft">
         <div className="max-w-[1280px] mx-auto px-5 md:px-10 pt-12 pb-20 text-center">
-          <h1 className="display text-forest text-[60px] md:text-[112px]">Safer is instant.<br />Riskier is earned.</h1>
-          <p className="text-forest text-lg md:text-xl max-w-2xl mx-auto mt-6">
+          <h1 className="display text-ink text-[60px] md:text-[112px]">Safer is instant.<br />Riskier is earned.</h1>
+          <p className="text-ink text-lg md:text-xl max-w-2xl mx-auto mt-6">
             Curfew gives an AI agent real control over liquidity, and makes sure the dangerous direction always needs a human.
           </p>
         </div>
       </section>
 
       <main className="w-full">
-        <section className="bg-sage-2">
+        <section className="bg-surface">
           <div className="max-w-[1280px] mx-auto px-5 md:px-10 py-20 grid md:grid-cols-2 gap-5">
             {STEPS.map((s, i) => (
               <div key={s.title} className={`rounded-[32px] p-8 min-h-[300px] flex flex-col ${s.tone}`}>
@@ -50,8 +50,8 @@ export default function HowItWorks() {
           <div className="mt-12 divide-y divide-line border-y border-line">
             {LAYERS.map(([name, on, body]) => (
               <div key={name} className="grid md:grid-cols-[1fr_1fr_2fr] gap-4 py-8 items-baseline">
-                <h3 className="display text-[32px] text-forest">{name}</h3>
-                <span className="text-sm font-semibold rounded-full bg-lime text-forest px-3 py-1 w-fit">{on}</span>
+                <h3 className="display text-[32px] text-ink">{name}</h3>
+                <span className="text-sm font-semibold rounded-full bg-pink text-white px-3 py-1 w-fit">{on}</span>
                 <p className="text-[17px] text-muted">{body}</p>
               </div>
             ))}
@@ -59,11 +59,11 @@ export default function HowItWorks() {
         </section>
 
         <section className="px-3 md:px-4 pb-4">
-          <div className="max-w-[1440px] mx-auto rounded-[40px] bg-forest px-6 py-20 text-center">
-            <h2 className="display text-lime text-[52px] md:text-[88px]">See it live</h2>
+          <div className="max-w-[1440px] mx-auto rounded-[40px] bg-pink-soft px-6 py-20 text-center">
+            <h2 className="display text-pink text-[52px] md:text-[88px]">See it live</h2>
             <div className="flex flex-wrap gap-3 justify-center mt-8">
-              <Link href="/app" className="btn btn-lime text-lg">Open the dashboard</Link>
-              <Link href="/proof" className="btn text-lg bg-white/10 text-lime hover:bg-white/20">Check the receipts</Link>
+              <Link href="/app" className="btn btn-pink text-lg">Open the dashboard</Link>
+              <Link href="/proof" className="btn text-lg btn-ghost">Check the receipts</Link>
             </div>
           </div>
         </section>
