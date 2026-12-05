@@ -59,7 +59,7 @@ contract DeployVaults is Script {
         PoolKey memory key = _key(stock);
         bytes32 node = namehash(label);
 
-        CurfewVault vault = new CurfewVault(account, reg, node, posm, permit2, key, reporter);
+        CurfewVault vault = new CurfewVault(account, reg, node, posm, permit2, key, IERC20(usdc), reporter);
 
         reg.ccipWrite(
             node,

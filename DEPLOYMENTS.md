@@ -8,12 +8,14 @@
 | Bloxchain account AMD | [0xaBC80B11019B4D2d3fc968A8D7a4b631913780A7](https://explorer.testnet.chain.robinhood.com/address/0xaBC80B11019B4D2d3fc968A8D7a4b631913780A7) |
 | **CurfewVault TSLA (v3, live)** | [0xce3B71A7854044a39fC11C7e73553Fb033FF9d98](https://explorer.testnet.chain.robinhood.com/address/0xce3B71A7854044a39fC11C7e73553Fb033FF9d98) |
 | **CurfewVault AMD (v3, live)** | [0x2fd65544E960c047C24AC45A3E1829C25b1915BE](https://explorer.testnet.chain.robinhood.com/address/0x2fd65544E960c047C24AC45A3E1829C25b1915BE) |
+| Bloxchain account AMZN | [0x4F9b1Dc86be411dDebeBf80Df69ee185d55Fff5c](https://explorer.testnet.chain.robinhood.com/address/0x4F9b1Dc86be411dDebeBf80Df69ee185d55Fff5c) |
+| **CurfewVault AMZN (v3, live; onboarded with `addTicker.ts`)** | [0x67aEe5db23a80F93C30Ba52DdE3Cc47Cd82638C0](https://explorer.testnet.chain.robinhood.com/address/0x67aEe5db23a80F93C30Ba52DdE3Cc47Cd82638C0) |
 | CurfewArbRouter (arb bot + "informed trader") | [0x7f1ed36c737bB5Fa068EEE1fAE90dF9E6D2e2660](https://explorer.testnet.chain.robinhood.com/address/0x7f1ed36c737bB5Fa068EEE1fAE90dF9E6D2e2660) |
 | CurfewVault TSLA (v2, retired) | [0x355C80117Bb06e7839A2D9204655A430228852a8](https://explorer.testnet.chain.robinhood.com/address/0x355C80117Bb06e7839A2D9204655A430228852a8) |
 | CurfewVault AMD (v2, retired) | [0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea](https://explorer.testnet.chain.robinhood.com/address/0x32b52052eCC629Fb37fB64dBD5fF078391f0c9ea) |
 | CurfewVault TSLA (v1, retired) | [0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A](https://explorer.testnet.chain.robinhood.com/address/0x5de67979966d239a78C9A8C8aD82AFb6656a0c5A) |
 | CurfewVault AMD (v1, retired) | [0xDa5C73164F8ee880368e018108060601cE282432](https://explorer.testnet.chain.robinhood.com/address/0xDa5C73164F8ee880368e018108060601cE282432) |
-| Passive LP (control) | PositionManager tokenId 1103258 (TSLA), 1103259 (AMD); owner-held, ±600 ticks |
+| Passive LP (control) | PositionManager tokenId 1103258 (TSLA), 1103259 (AMD), 1104513 (AMZN); owner-held, ±600 ticks |
 
 Pools: Uniswap v4, fee 0.30%, tick spacing 60, no hook; initialized at the Hyperliquid xyz mid at deploy time.
 
@@ -29,6 +31,7 @@ Retired first receiver/beacon (no revoke barrier): [0x946f25b0b5ded2670edbd2c5a7
 | `curfew.eth` resolver (PermissionedResolver) | [0xE7b7e8DAd2a5F74c7ae4348D4046f9a5CF04D111](https://sepolia.etherscan.io/address/0xE7b7e8DAd2a5F74c7ae4348D4046f9a5CF04D111) |
 | `tsla.curfew.eth` resolver | [0x0d606821088aF69E127d7D41d764558cE173C9D0](https://sepolia.etherscan.io/address/0x0d606821088aF69E127d7D41d764558cE173C9D0) |
 | `amd.curfew.eth` resolver | [0x2D786420E6d825598F3B7e137D39aC1119EeeBAC](https://sepolia.etherscan.io/address/0x2D786420E6d825598F3B7e137D39aC1119EeeBAC) |
+| `amzn.curfew.eth` resolver | [0x645e14440b7b4d23Fc8b42eA72395C7EE7a6105F](https://sepolia.etherscan.io/address/0x645e14440b7b4d23Fc8b42eA72395C7EE7a6105F) |
 | **CurfewMandateBeacon** (CCIP sender) | [0x355c80117bb06e7839a2d9204655a430228852a8](https://sepolia.etherscan.io/address/0x355c80117bb06e7839a2d9204655a430228852a8) |
 
 Each ticker has its **own** resolver: EAC setter grants apply to every name on a resolver instance, so a shared
@@ -161,3 +164,14 @@ to v2 → transfer targets removed and v1 de-whitelisted. Each selector is now w
 | Agent sends AMD to 0xdEaD | Bloxchain rejected | [tx](https://explorer.testnet.chain.robinhood.com/tx/0x641bc7a84a580b22b2228e3dc84d4f8ad7539021c0f9b7f663d1c48e77a23082) |
 | Post-event redeploy | small instant + large HELD | [instant](https://explorer.testnet.chain.robinhood.com/tx/0xd42a92ca7298fc138ca0a8a5f50ae66509564f2602be1065530b9a14fbdadfe3), [held request](https://explorer.testnet.chain.robinhood.com/tx/0xd6fde03474f6085edb5838784d7d79b949158d1b551d4720f9ff971f71e14e79) |
 | Owner approves held tx 103 | executed, position $2000 | [approve](https://explorer.testnet.chain.robinhood.com/tx/0x23a997008978a617e29a01a46e426e9efde32b05d9f6de7102931579c983b768) |
+
+## One-command onboarding: AMZN (2026-12-05)
+
+`npx tsx src/addTicker.ts AMZN` created the agent key, Bloxchain account, AMZN/tUSDC v4 pool (initialized at the
+Hyperliquid reference, $252.36), vault, passive LP, Bloxchain permission matrix, `amzn.curfew.eth` with its own
+resolver and records, and shipped the mandate over CCIP. The mandate was active on Robinhood Chain 14.7 minutes later.
+
+| Step | Result | Tx |
+|---|---|---|
+| Agent's first redeploy (instant, within the $400 cap) | EXECUTED | [0x92aa2493…](https://explorer.testnet.chain.robinhood.com/tx/0x92aa24936b55944ef53ccce9225e27d88f2b4e411268f4b060a812f230e69ff0) |
+| Weekend widen (market closed) | EXECUTED | [0x699512b7…](https://explorer.testnet.chain.robinhood.com/tx/0x699512b716c26f53778d0a4b28274a15a5dd3956480f0de3718953203d7a0c86) |
