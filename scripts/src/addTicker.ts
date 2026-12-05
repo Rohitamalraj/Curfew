@@ -124,7 +124,7 @@ step(6, "mandate on ENS (default limits)");
 tsx("src/ens/mandate.ts", "set", T);
 
 // ---------------------------------------------------------------- 7. arb bot inventory
-step(7, "arb bot inventory");
+step(7, "arb bot inventory + agent gas");
 {
   const bot = key("ARBBOT_PK").address;
   const bal = (await rhPublic.readContract({ address: stock, abi: erc20, functionName: "balanceOf", args: [bot] })) as bigint;
@@ -134,6 +134,12 @@ step(7, "arb bot inventory");
     await rhPublic.waitForTransactionReceipt({ hash: h });
     console.log(`    sent ${ARB} ${T} to the arb bot`);
   } else console.log(`    arb bot holds ${formatEther(bal)} ${T}`);
+  // The agent key files held redeployLarge requests itself, so it pays its own Robinhood gas.
+  if ((await rhPublic.getBalance({ address: agent })) < parseEther("0.00025")) {
+    const h = await rhWallet("OWNER_PK").sendTransaction({ to: agent, value: parseEther("0.0005") });
+    await rhPublic.waitForTransactionReceipt({ hash: h });
+    console.log("    sent 0.0005 ETH to the agent key for held-request gas");
+  }
 }
 
 // ---------------------------------------------------------------- 8. CCIP grant
