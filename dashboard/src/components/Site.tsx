@@ -2,14 +2,26 @@ import Link from "next/link";
 
 export const GITHUB = "https://github.com/Rohitamalraj/Curfew";
 
+/** The Curfew mark: a moon setting into a liquidity wave ("liquidity that sleeps"). Source: docs/brand/logo-mark.svg */
+export function LogoMark({ size = 36 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <defs>
+        <mask id="cf-crescent"><rect width="64" height="64" fill="#fff" /><circle cx="41" cy="24" r="12.5" fill="#000" /></mask>
+        <clipPath id="cf-horizon"><rect width="64" height="41" /></clipPath>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="#ff37c7" />
+      <g clipPath="url(#cf-horizon)"><circle cx="30" cy="32" r="15" fill="#fff" mask="url(#cf-crescent)" /></g>
+      <circle cx="47" cy="14" r="2.2" fill="#fff" />
+      <path d="M11 47c5.25-4.5 10.5-4.5 15.75 0s10.5 4.5 15.75 0 10.5-4.5 15.75 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Logo({ badge = true }: { badge?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5">
-      <span className="w-9 h-9 rounded-xl bg-pink grid place-items-center">
-        <svg width="18" height="18" viewBox="0 0 26 26" aria-hidden>
-          <path d="M18 4a10 10 0 1 0 0 18 8 8 0 1 1 0-18z" fill="#fff" />
-        </svg>
-      </span>
+      <LogoMark size={36} />
       <span className="text-[22px] font-semibold tracking-tight">Curfew</span>
       {badge && <span className="eyebrow hidden lg:inline !text-[11px] border border-line rounded px-1.5 py-0.5">ENS-LICENSED</span>}
     </Link>

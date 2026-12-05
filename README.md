@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo-light.svg" alt="Curfew" width="320">
+  </picture>
+</p>
+
 # Curfew
 
 > **Liquidity that sleeps when Wall Street does.** AI agents that protect tokenized-stock liquidity on Uniswap v4: they can always make it safer, never riskier without your permission, and their ENS name is their license to act.
