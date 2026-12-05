@@ -4,7 +4,6 @@ AI agents that provide tokenized-stock liquidity 24/7: they can always make your
 
 **Live demo:** https://curfew-beryl.vercel.app (site + dashboard + judge panel at /app). API and agents: https://curfew-demo.onrender.com (free instance; first load may take ~1 min if it was asleep)
 
-See `Curfew Project Plan.md` for the full design.
 
 ## Layout
 - `contracts/`: Foundry. `CurfewVault` (Uniswap-aware guard), `CurfewMandateRegistry` (ENS mandate mirror), `TestUSDC`.

@@ -10,3 +10,10 @@ dist/
 contracts/broadcast/**/dry-run/
 *.log
 agent/data/*
+
+# Local only (planning notes, unused hosting config, Next.js starter leftovers)
+Curfew Project Plan.md
+fly.toml
+dashboard/AGENTS.md
+dashboard/README.md
+dashboard/public/
