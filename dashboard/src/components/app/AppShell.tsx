@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { FleetProvider, useFleet, modeOf, MODES } from "@/lib/fleet";
 import { Logo } from "@/components/Site";
 import StockLogo from "@/components/StockLogo";
+import { LayoutGrid, BadgeCheck, Flag, ArrowLeft } from "lucide-react";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -26,7 +27,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="px-2 py-2"><Logo badge={false} /></div>
         <nav className="mt-6 space-y-1">
           <div className="eyebrow px-3 pb-1 !text-[11px]">FLEET</div>
-          <Item href="/app"><Ico>▦</Ico>Overview</Item>
+          <Item href="/app"><Ico><LayoutGrid size={17} /></Ico>Overview</Item>
           {(st?.fleet ?? [{ ticker: "TSLA" }, { ticker: "AMD" }]).map((f: any) => (
             <Item key={f.ticker} href={`/app/${f.ticker.toLowerCase()}`}>
               <span className="w-6 h-6 grid place-items-center"><StockLogo t={f.ticker} size={16} /></span>
@@ -35,13 +36,13 @@ function Shell({ children }: { children: React.ReactNode }) {
             </Item>
           ))}
           <div className="eyebrow px-3 pt-5 pb-1 !text-[11px]">TRUST</div>
-          <Item href="/app/identity"><Ico>◈</Ico>ENS license</Item>
-          <Item href="/app/judge"><Ico>⚑</Ico>Try to break it</Item>
+          <Item href="/app/identity"><Ico><BadgeCheck size={17} /></Ico>ENS license</Item>
+          <Item href="/app/judge"><Ico><Flag size={17} /></Ico>Try to break it</Item>
         </nav>
         <div className="mt-auto rounded-2xl bg-surface p-4 text-[13px] space-y-1.5">
           <div className="flex items-center gap-2 font-medium"><i className={`w-2 h-2 rounded-full ${st ? "bg-pos live-dot" : "bg-warn"}`} />{st ? "Fleet online" : err ? "Waking server…" : "Connecting…"}</div>
           <div className="text-muted">{st?.nyTime ?? "–"} · {st ? st.session.replace("_", " ").toLowerCase() : "–"}</div>
-          <Link href="/" className="block text-muted hover:text-pink pt-1">← Back to site</Link>
+          <Link href="/" className="flex items-center gap-1 text-muted hover:text-pink pt-1"><ArrowLeft size={13} /> Back to site</Link>
         </div>
       </aside>
 
@@ -52,8 +53,8 @@ function Shell({ children }: { children: React.ReactNode }) {
             <div className="hidden md:flex items-center gap-2 eyebrow">
               <i className="w-2 h-2 rounded-full bg-pos live-dot" /> LIVE · Robinhood Chain Testnet (46630) · ENS on Sepolia
             </div>
-            <div className="flex items-center gap-2 text-[13px]">
-              <Chip>{st?.nyTime ?? "…"}</Chip>
+            <div className="flex items-center gap-2 text-[12px] sm:text-[13px]">
+              <Chip className="hidden sm:inline-flex">{st?.nyTime ?? "…"}</Chip>
               <Chip>{st ? (st.marketOpen ? "Market open" : st.session === "WEEKEND" ? "Weekend" : "Market closed") : "…"}</Chip>
               <Chip className="hidden lg:inline-flex">Next: {ev ? `${ev.ticker} ${ev.type.toLowerCase()} · ${new Date(ev.time).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "none"}</Chip>
             </div>

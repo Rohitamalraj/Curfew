@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { useFleet } from "@/lib/fleet";
 import { resolveAgent } from "@/lib/ens";
 import { usd, short, RH, SEP } from "@/lib/fmt";
-import Robot from "@/components/Robot";
-import StockLogo from "@/components/StockLogo";
+import AgentAvatar from "@/components/app/AgentAvatar";
+import { ExternalLink, ArrowRight, Check, X, Minus } from "lucide-react";
 import { Card } from "@/components/app/Visuals";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -42,17 +42,17 @@ function License({ f, links }: { f: any; links: any }) {
   return (
     <section className="relative rounded-[24px] bg-white border border-line overflow-hidden">
       <div className="flex">
-        <div className="w-[130px] shrink-0 bg-pink-soft flex flex-col items-center justify-center gap-3 py-6">
-          <Robot t={f.ticker} size={70} />
-          <span className="w-9 h-9 rounded-full bg-white border border-line grid place-items-center"><StockLogo t={f.ticker} size={18} /></span>
+        <div className="w-[92px] sm:w-[130px] shrink-0 bg-pink-soft flex flex-col items-center justify-center gap-3 py-6">
+          <AgentAvatar f={f} size={76} />
+          <span className="font-mono text-[12px] font-semibold">{f.ticker}</span>
         </div>
         <div className="flex-1 p-6 min-w-0">
           <div className="eyebrow !text-[11px]">AGENT LICENSE · ENSv2 SEPOLIA</div>
-          <a href={`${links.ensApp}/${f.ens.name}`} target="_blank" rel="noreferrer" className="block font-mono text-[22px] font-semibold mt-1 hover:text-pink truncate">{f.ens.name}</a>
+          <a href={`${links.ensApp}/${f.ens.name}`} target="_blank" rel="noreferrer" className="block font-mono text-[18px] sm:text-[22px] font-semibold mt-1 pr-24 hover:text-pink truncate">{f.ens.name}</a>
           <div className={`absolute right-5 top-5 rotate-[8deg] border-2 rounded-lg px-3 py-1 font-mono text-[13px] font-bold tracking-wider ${on ? "border-pos text-pos" : "border-neg text-neg"}`}>{on ? "LICENSED" : "REVOKED"}</div>
 
-          <dl className="grid grid-cols-2 gap-x-5 gap-y-3 mt-5 text-[14px]">
-            <Field k="Operator (agent key)" v={op ? <a className="font-mono hover:text-pink" target="_blank" rel="noreferrer" href={`${RH}/address/${op}`}>{short(op)} ↗</a> : <span className="text-neg font-medium">cleared</span>} />
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3 mt-5 text-[14px]">
+            <Field k="Operator (agent key)" v={op ? <a className="font-mono hover:text-pink" target="_blank" rel="noreferrer" href={`${RH}/address/${op}`}>{short(op)} <ExternalLink size={12} className="inline -mt-0.5" /></a> : <span className="text-neg font-medium">cleared</span>} />
             <Field k="Status (written by agent)" v={live?.["curfew.status"] ?? f.ens.records["curfew.status"] ?? "–"} />
             <Field k="Instant redeploy cap" v={usd(m.maxRedeploySmall, 0)} />
             <Field k="Held cap (owner approves)" v={usd(m.maxRedeployLarge, 0)} />
@@ -82,7 +82,7 @@ function Flow({ st }: { st: any }) {
     return href ? <a href={href} target="_blank" rel="noreferrer" className={cls}>{inner}</a> : <div className={cls}>{inner}</div>;
   };
   const Arrow = ({ label }: { label?: string }) => (
-    <div className="flex flex-col items-center justify-center px-1 text-muted"><span className="text-[11px] whitespace-nowrap">{label}</span><span className="text-xl leading-none">→</span></div>
+    <div className="flex flex-col items-center justify-center px-1 text-muted"><span className="text-[11px] whitespace-nowrap">{label}</span><ArrowRight size={18} /></div>
   );
   return (
     <div className="overflow-x-auto">
@@ -115,13 +115,17 @@ function Matrix() {
     ["Move funds anywhere else", ["✓", "✗ rejected", "✗", "✗"]],
   ];
   const tone = (v: string) => v.startsWith("✓") ? "text-pos" : v.startsWith("✗") ? "text-neg" : "text-muted";
+  const cell = (v: string) => {
+    const I = v.startsWith("✓") ? Check : v.startsWith("✗") ? X : Minus, rest = v.slice(1).trim();
+    return <span className="inline-flex items-center gap-1"><I size={15} strokeWidth={2.6} />{rest && <span className="text-[12px] font-normal">{rest}</span>}</span>;
+  };
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[14px] min-w-[640px]">
         <thead><tr className="text-left text-muted text-[12px]"><th className="font-normal pb-3">Action</th>{["Owner", "Agent key", "Relayer", "Anyone"].map((h) => <th key={h} className="font-normal pb-3 text-center">{h}</th>)}</tr></thead>
         <tbody>
           {rows.map(([a, v]) => (
-            <tr key={a} className="border-t border-line"><td className="py-3 pr-4">{a}</td>{v.map((x, i) => <td key={i} className={`py-3 text-center font-medium ${tone(x)}`}>{x}</td>)}</tr>
+            <tr key={a} className="border-t border-line"><td className="py-3 pr-4">{a}</td>{v.map((x, i) => <td key={i} className={`py-3 text-center font-medium ${tone(x)}`}>{cell(x)}</td>)}</tr>
           ))}
         </tbody>
       </table>
@@ -131,5 +135,5 @@ function Matrix() {
 
 const Field = ({ k, v }: { k: string; v: React.ReactNode }) => (<div className="min-w-0"><dt className="text-[12px] text-muted">{k}</dt><dd className="font-medium truncate">{v}</dd></div>);
 const Pill = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} target="_blank" rel="noreferrer" className="rounded-full border border-line px-3 py-1.5 text-[13px] hover:border-pink hover:text-pink">{children} ↗</a>
+  <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-[13px] hover:border-pink hover:text-pink">{children} <ExternalLink size={12} /></a>
 );

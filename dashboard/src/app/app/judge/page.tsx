@@ -5,6 +5,7 @@ import { useFleet, agentOf } from "@/lib/fleet";
 import { judge } from "@/lib/api";
 import StockLogo from "@/components/StockLogo";
 import { ModeChip } from "@/components/app/Visuals";
+import { ExternalLink } from "lucide-react";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Res = { ok: boolean; text: string; url?: string };
@@ -120,7 +121,7 @@ function Step({ n, title, expect, res, children }: { n: number; title: string; e
       <div className="mt-4">{children}</div>
       {res && (
         <div className={`mt-4 rounded-xl px-4 py-3 text-[14px] ${res.ok ? "bg-pos/10 text-[#155c34]" : "bg-neg/10 text-neg"}`}>
-          {res.text} {res.url && <a href={res.url} target="_blank" rel="noreferrer" className="font-semibold underline">View transaction ↗</a>}
+          {res.text} {res.url && <a href={res.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold underline">View transaction <ExternalLink size={12} /></a>}
         </div>
       )}
     </section>

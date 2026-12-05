@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useFleet, modeOf, sayOf, MODES } from "@/lib/fleet";
+import { useFleet, sayOf, MODES } from "@/lib/fleet";
 import { usd } from "@/lib/fmt";
-import Robot from "@/components/Robot";
+import AgentAvatar from "@/components/app/AgentAvatar";
+import { ArrowRight, Wallet, Waves, Vault, Clock } from "lucide-react";
 import StockLogo from "@/components/StockLogo";
 import { Card, ModeChip, MoneySplit, DecisionFeed } from "@/components/app/Visuals";
 
@@ -24,10 +25,10 @@ export default function Overview() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat k="Managed by agents" v={usd(total, 0)} />
-        <Stat k="In the pool (at risk)" v={usd(inPool, 0)} sub={`${((inPool / (total || 1)) * 100).toFixed(1)}% of total`} accent />
-        <Stat k="Safe in vaults" v={usd(total - inPool, 0)} />
-        <Stat k="Waiting for your approval" v={String(held)} sub={held ? "held redeploys" : "nothing pending"} />
+        <Stat icon={<Wallet size={16} />} k="Managed by agents" v={usd(total, 0)} />
+        <Stat icon={<Waves size={16} />} k="In the pool (at risk)" v={usd(inPool, 0)} sub={`${((inPool / (total || 1)) * 100).toFixed(1)}% of total`} accent />
+        <Stat icon={<Vault size={16} />} k="Safe in vaults" v={usd(total - inPool, 0)} />
+        <Stat icon={<Clock size={16} />} k="Waiting for your approval" v={String(held)} sub={held ? "held redeploys" : "nothing pending"} />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-5">
@@ -35,7 +36,7 @@ export default function Overview() {
       </div>
 
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-5">
-        <Card title="Latest decisions" sub="Both agents, newest first" right={<Link href="/app/judge" className="text-[13px] text-pink font-medium">Trigger one →</Link>}>
+        <Card title="Latest decisions" sub="Both agents, newest first" right={<Link href="/app/judge" className="flex items-center gap-1 text-[13px] text-pink font-medium">Trigger one <ArrowRight size={14} /></Link>}>
           <DecisionFeed actions={all} limit={6} showTicker />
         </Card>
         <Card title="What the states mean">
@@ -54,13 +55,10 @@ export default function Overview() {
 }
 
 function AgentCard({ f, session }: { f: any; session: string }) {
-  const m = modeOf(f);
   return (
     <Link href={`/app/${f.ticker.toLowerCase()}`} className="group rounded-[22px] bg-white border border-line p-6 hover:border-pink hover:shadow-[0_20px_50px_-25px_rgba(255,55,199,.45)] transition block">
       <div className="flex gap-5">
-        <div className="shrink-0 w-[92px] h-[110px] rounded-2xl bg-pink-soft grid place-items-center">
-          <Robot t={f.ticker} size={70} walking={m === "providing"} shield={m === "shielded"} />
-        </div>
+        <AgentAvatar f={f} size={68} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <StockLogo t={f.ticker} size={18} />
@@ -77,14 +75,14 @@ function AgentCard({ f, session }: { f: any; session: string }) {
         <Mini k="Pool price" v={usd(f.chain.poolUsd)} />
         <Mini k="Gap" v={`${f.chain.divergenceBps.toFixed(0)} bps`} />
       </div>
-      <div className="text-[13px] text-pink font-medium mt-4 group-hover:underline">Open agent →</div>
+      <div className="flex items-center gap-1 text-[13px] text-pink font-medium mt-4 group-hover:gap-2 transition-all">Open agent <ArrowRight size={14} /></div>
     </Link>
   );
 }
 
-const Stat = ({ k, v, sub, accent }: { k: string; v: string; sub?: string; accent?: boolean }) => (
+const Stat = ({ k, v, sub, accent, icon }: { k: string; v: string; sub?: string; accent?: boolean; icon: React.ReactNode }) => (
   <div className={`rounded-[20px] border p-5 ${accent ? "bg-pink-soft border-pink-mid" : "bg-white border-line"}`}>
-    <div className="text-[13px] text-muted">{k}</div>
+    <div className="flex items-center gap-2 text-[13px] text-muted"><span className={accent ? "text-pink" : "text-ink/50"}>{icon}</span>{k}</div>
     <div className={`display text-[40px] mt-1 ${accent ? "text-pink" : ""}`}>{v}</div>
     {sub && <div className="text-[12px] text-muted">{sub}</div>}
   </div>

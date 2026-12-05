@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { getState } from "@/lib/api";
 import { usd } from "@/lib/fmt";
+import { MoveHorizontal, ArrowDownToLine, TriangleAlert, ArrowUpFromLine, CircleCheck, ArrowLeftRight, CalendarClock, Newspaper, PenLine, Ban, ShieldOff, RotateCcw, Activity } from "lucide-react";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Fleet = any;
@@ -55,10 +56,13 @@ export function sayOf(f: Fleet, session: string): string {
   }
 }
 
-export const ACTION_ICON: Record<string, string> = {
-  WIDEN: "↔", PULL: "⇣", EMERGENCY_PULL: "⚠", REDEPLOY: "⇡", REDEPLOY_LARGE: "⇡", APPROVE_HELD: "✓", JUDGE_TRADE: "⇄",
-  JUDGE_EVENT: "◷", JUDGE_HEADLINE: "✉", AGENT_EDIT_POLICY: "✎", TRANSFER_ATTEMPT: "⛔", REVOKE: "⊘", RESTORE: "↺",
+type IconT = React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+export const ACTION_ICON: Record<string, IconT> = {
+  WIDEN: MoveHorizontal, PULL: ArrowDownToLine, EMERGENCY_PULL: TriangleAlert, REDEPLOY: ArrowUpFromLine, REDEPLOY_LARGE: ArrowUpFromLine,
+  APPROVE_HELD: CircleCheck, JUDGE_TRADE: ArrowLeftRight, JUDGE_EVENT: CalendarClock, JUDGE_HEADLINE: Newspaper,
+  AGENT_EDIT_POLICY: PenLine, TRANSFER_ATTEMPT: Ban, REVOKE: ShieldOff, RESTORE: RotateCcw,
 };
+export const iconFor = (action: string): IconT => ACTION_ICON[action] ?? Activity;
 export const STATUS_CHIP: Record<string, string> = {
   EXECUTED: "bg-pos/10 text-pos", APPROVED: "bg-pos/10 text-pos", HELD: "bg-warn/20 text-[#8a5a00]",
   REJECTED: "bg-neg/10 text-neg", FAILED: "bg-neg/10 text-neg", INPUT: "bg-sky text-[#2b4a8a]", DECIDED: "bg-surface-2 text-muted",

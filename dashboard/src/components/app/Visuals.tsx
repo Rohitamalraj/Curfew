@@ -1,6 +1,9 @@
 "use client";
 import { usd, ago } from "@/lib/fmt";
-import { MODES, modeOf, stepOf, ACTION_ICON, STATUS_CHIP, type Fleet } from "@/lib/fleet";
+import { MODES, modeOf, stepOf, iconFor, STATUS_CHIP, type Fleet } from "@/lib/fleet";
+import { ExternalLink, Waves, MoveHorizontal, ArrowDownToLine, ArrowUpFromLine, ChevronRight } from "lucide-react";
+
+export const Ext = () => <ExternalLink size={12} className="inline -mt-0.5 ml-0.5" />;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -74,27 +77,27 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 );
 
 const STEPS = [
-  { t: "Provide", d: "Liquidity in the pool, earning fees" },
-  { t: "Widen", d: "Risk ahead: stretch the range" },
-  { t: "Pull", d: "Take liquidity back to the vault" },
-  { t: "Redeploy", d: "Calm again: return in steps" },
+  { t: "Provide", d: "Liquidity in the pool, earning fees", I: Waves },
+  { t: "Widen", d: "Risk ahead: stretch the range", I: MoveHorizontal },
+  { t: "Pull", d: "Take liquidity back to the vault", I: ArrowDownToLine },
+  { t: "Redeploy", d: "Calm again: return in steps", I: ArrowUpFromLine },
 ];
 export function Lifecycle({ f }: { f: Fleet }) {
   const cur = stepOf(f), revoked = modeOf(f) === "revoked";
   return (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
       {STEPS.map((s, i) => {
         const on = i === cur;
         return (
           <div key={s.t} className={`relative rounded-2xl p-4 border transition ${on ? "border-pink bg-pink-soft" : "border-line bg-white"}`}>
             <div className="flex items-center gap-2">
-              <span className={`w-6 h-6 rounded-full grid place-items-center text-[12px] font-bold ${on ? "bg-pink text-white" : "bg-surface-2 text-muted"}`}>{i + 1}</span>
+              <span className={`w-7 h-7 rounded-full grid place-items-center ${on ? "bg-pink text-white" : "bg-surface-2 text-muted"}`}><s.I size={14} strokeWidth={2.4} /></span>
               <span className={`font-semibold ${on ? "" : "text-ink/60"}`}>{s.t}</span>
               {on && <i className="ml-auto w-2 h-2 rounded-full bg-pink live-dot" />}
             </div>
             <p className="text-[12px] text-muted mt-2 leading-snug">{s.d}</p>
             {on && revoked && i === 2 && <p className="text-[12px] text-neg mt-1 font-medium">License revoked: redeploy blocked</p>}
-            {i < 3 && <span className="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 z-10 text-muted text-xs">›</span>}
+            {i < 3 && <ChevronRight size={14} className="hidden md:block absolute -right-[11px] top-1/2 -translate-y-1/2 z-10 text-muted bg-surface rounded-full" />}
           </div>
         );
       })}
@@ -106,9 +109,11 @@ export function DecisionFeed({ actions, limit = 30, showTicker = false }: { acti
   return (
     <ol className="relative">
       <div className="absolute left-[17px] top-2 bottom-2 w-px bg-line" />
-      {actions.slice(0, limit).map((a, i) => (
+      {actions.slice(0, limit).map((a, i) => {
+        const Icon = iconFor(a.action);
+        return (
         <li key={i} className="relative flex gap-4 pb-5 last:pb-0">
-          <span className="relative z-10 w-9 h-9 shrink-0 rounded-full bg-white border border-line grid place-items-center text-[15px] text-pink">{ACTION_ICON[a.action] ?? "•"}</span>
+          <span className="relative z-10 w-9 h-9 shrink-0 rounded-full bg-white border border-line grid place-items-center text-pink"><Icon size={16} strokeWidth={2.2} /></span>
           <div className="min-w-0 flex-1 pt-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium capitalize">{a.action.replaceAll("_", " ").toLowerCase()}</span>
@@ -118,10 +123,11 @@ export function DecisionFeed({ actions, limit = 30, showTicker = false }: { acti
             </div>
             <p className="text-[14px] text-ink/75 mt-1 leading-relaxed">{a.reason}</p>
             {a.error && <p className="text-[12px] text-neg mt-1 line-clamp-2">{a.error}</p>}
-            {a.url && <a href={a.url} target="_blank" rel="noreferrer" className="inline-block text-[13px] font-medium text-pink hover:underline mt-1">View transaction ↗</a>}
+            {a.url && <a href={a.url} target="_blank" rel="noreferrer" className="inline-block text-[13px] font-medium text-pink hover:underline mt-1">View transaction <Ext /></a>}
           </div>
         </li>
-      ))}
+        );
+      })}
     </ol>
   );
 }
