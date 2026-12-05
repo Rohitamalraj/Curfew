@@ -2,6 +2,8 @@
 
 **Sponsors:** Bloxchain (ParticleCS) · ENS · Uniswap Foundation
 
+**Live demo:** https://curfew-demo.onrender.com (dashboard + judge panel; free instance, first load may take ~1 min if it was asleep)
+
 ## One-liner
 AI agents that provide tokenized-stock liquidity around the clock: they can always make your liquidity safer, never
 riskier without your permission, and their ENS name is their license to act.
