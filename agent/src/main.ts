@@ -22,10 +22,11 @@ import { logAction, writeStatus, takeHeadlines, DATA_DIR } from "./log.js";
 import { publish } from "./ens.js";
 
 type Mode = "NORMAL" | "DERISKED" | "EMERGENCY";
-interface TState { mode: Mode; eventId?: string; eventTime?: string; eventLabel?: string; heldPending?: boolean; retryAfter?: number }
+interface TState { mode: Mode; eventId?: string; eventTime?: string; eventLabel?: string; heldPending?: boolean; heldAt?: number; retryAfter?: number }
 
 const STATE_FILE = path.join(DATA_DIR, "state.json");
 const state: Record<string, TState> = (() => { try { return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")); } catch { return {}; } })();
+const HELD_TTL_MS = 30 * 60_000;
 const save = () => fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
 
 async function runPlans(c: TickerCfg, plans: Plan[], reason: string, source: "code" | "llm") {
@@ -71,9 +72,11 @@ async function llmStep(c: TickerCfg, trigger: Trigger, s: ChainState, ctx: Recor
       if (d.action === "NONE") logAction({ ticker: c.ticker, action: "NONE", status: "DECIDED", source: "llm", reason: d.reason });
       return false;
     }
-    const plans = v.plans.filter((p) => !(p.kind === "REDEPLOY_LARGE" && st.heldPending));
+    // One open held request per vault. After HELD_TTL it is treated as stale (sized for old prices) and may be re-filed.
+    const heldOpen = st.heldPending && Date.now() - (st.heldAt ?? 0) < HELD_TTL_MS;
+    const plans = v.plans.filter((p) => !(p.kind === "REDEPLOY_LARGE" && heldOpen));
     const ok = await runPlans(c, plans, d.reason, "llm");
-    if (plans.some((p) => p.kind === "REDEPLOY_LARGE")) st.heldPending = true;
+    if (plans.some((p) => p.kind === "REDEPLOY_LARGE")) Object.assign(st, { heldPending: true, heldAt: Date.now() });
     if (!ok) st.retryAfter = Date.now() + 5 * 60_000;
     return ok;
   } catch (e) {

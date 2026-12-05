@@ -71,10 +71,21 @@ async function executeRaw(c: TickerCfg, p: Plan, reason: string, source: "code" 
 /** Owner approval of a held request (used by the owner panel / judge "approve held redeploy"). */
 export const approveHeld = (c: TickerCfg, txId: bigint) => rhSerial(() => approveHeldRaw(c, txId));
 async function approveHeldRaw(c: TickerCfg, txId: bigint) {
+  // The held redeployLarge executes now, and the vault only adds risk against a reference < 5 min old
+  // (StaleReference otherwise). Post the live 24/7 reference first; the vault's deviation check still applies.
+  const { referencePrices } = await import("./prices.js");
+  await postReferenceRaw(c, (await referencePrices())[c.ticker]);
   const b = new Blox(c.account);
   const metaTx = await b.signExisting("OWNER_SIGNER_PK", txId, GC.APPROVE_TIMELOCK_EXECUTION_META_SELECTOR as Hex, TxAction.SIGN_META_APPROVE);
   const res = await b.gc("BROADCASTER_PK").approveTimeLockExecutionWithMetaTx(metaTx, { from: broadcaster(), gas: 6_000_000n });
-  await b.waitInner(res.hash, `${c.ticker} approve held ${txId}`);
+  try {
+    await b.waitInner(res.hash, `${c.ticker} approve held ${txId}`);
+  } catch (e) {
+    // Bloxchain records the held tx as FAILED (consumed): it leaves the pending list; the agent files a new one later.
+    logAction({ ticker: c.ticker, action: "APPROVE_HELD", status: "FAILED", txId: txId.toString(), source: "owner", tx: res.hash, url: explorerTx(res.hash),
+      reason: "owner approved, but the vault refused to add risk", error: explain(e).slice(0, 300) });
+    throw e;
+  }
   logAction({ ticker: c.ticker, action: "APPROVE_HELD", status: "EXECUTED", txId: txId.toString(), source: "owner", tx: res.hash, url: explorerTx(res.hash), reason: "owner approved held redeploy" });
   return res.hash;
 }

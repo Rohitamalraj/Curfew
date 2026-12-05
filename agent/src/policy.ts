@@ -70,8 +70,9 @@ export function validate(d: Decision, trigger: Trigger, s: ChainState, c: Ticker
       unit.a1 > 0 ? (funds.a1 / unit.a1) : Infinity,
     ) * 0.97;
     const valuePerL = valueUsd(unit, c, s.tick);
-    const sized = (usd: number) => {
-      const l = Math.min(lMaxByFunds, usd / valuePerL);
+    // Held requests execute later (when the owner approves), after prices may have moved: leave more headroom.
+    const sized = (usd: number, headroom = 1) => {
+      const l = Math.min(lMaxByFunds * headroom, usd / valuePerL);
       return { liquidity: BigInt(Math.floor(l)), valueUsd: l * valuePerL };
     };
 
@@ -79,7 +80,7 @@ export function validate(d: Decision, trigger: Trigger, s: ChainState, c: Ticker
     if (now.liquidity > 0n) plans.push({ kind: "REDEPLOY", lower, upper, ...now });
     const full = d.params.fullValueUsd ?? 0;
     if (full > small) {
-      const big = sized(Math.min(full, large * 0.98));
+      const big = sized(Math.min(full, large * 0.98), 0.85 / 0.97);
       if (big.liquidity > now.liquidity) plans.push({ kind: "REDEPLOY_LARGE", lower, upper, ...big });
     }
   }

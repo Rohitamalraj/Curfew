@@ -105,7 +105,7 @@ export async function buildState(force = false) {
       actions: actions.filter((a) => a.ticker === T).slice(-40).reverse(),
       pendingHeld: (() => {
         const approved = new Set(actions.filter((a) => a.action === "APPROVE_HELD").map((a) => `${a.txId}`));
-        return actions.filter((a) => a.ticker === T && a.status === "HELD" && a.txId && !approved.has(`${a.txId}`)).map((a) => ({ txId: a.txId, at: a.at, url: a.url, reason: a.reason }));
+        return actions.filter((a) => a.ticker === T && a.status === "HELD" && a.txId && !approved.has(`${a.txId}`) && Date.now() - Date.parse(a.at) < 30 * 60_000).map((a) => ({ txId: a.txId, at: a.at, url: a.url, reason: a.reason }));
       })(),
     };
   }));

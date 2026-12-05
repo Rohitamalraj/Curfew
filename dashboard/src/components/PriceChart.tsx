@@ -10,10 +10,11 @@ export default function PriceChart({ data }: { data: P[] }) {
     band: p.lo != null && p.hi != null ? [p.lo, p.hi] : null,
     pband: p.pLo != null && p.pHi != null ? [p.pLo, p.pHi] : null,
   }));
-  const vals = data.flatMap((p) => [p.ref, p.pool]);
-  const mid = (Math.min(...vals) + Math.max(...vals)) / 2;
-  const span = Math.max(Math.max(...vals) - Math.min(...vals), mid * 0.02);
-  const domain = [mid - span * 1.6, mid + span * 1.6];
+  // Fit prices AND both LP ranges, so the bands show their real edges (that's the story: Curfew widens / pulls).
+  const vals = data.flatMap((p) => [p.ref, p.pool, p.lo, p.hi, p.pLo, p.pHi]).filter((v): v is number => v != null && isFinite(v));
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = Math.max((hi - lo) * 0.08, lo * 0.005);
+  const domain = [Math.floor(lo - pad), Math.ceil(hi + pad)];
   const time = (t: number) => new Date(t).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "America/New_York" });
 
   return (
