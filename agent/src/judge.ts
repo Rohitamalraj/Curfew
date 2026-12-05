@@ -7,7 +7,7 @@ import { dns } from "../../scripts/src/ens/setupTicker.js";
 import { key, env, rhPublic, explorerTx } from "../../scripts/src/env.js";
 import { tickerCfg, USDC, TICKERS } from "./config.js";
 import { addManualEvent, type CalEvent } from "./calendar.js";
-import { approveHeld } from "./executor.js";
+import { approveHeld, cancelHeld } from "./executor.js";
 import { logAction, DATA_DIR } from "./log.js";
 import { rhSerial, sepSerial } from "./queue.js";
 import { send as arbSend, ensureSetup, ROUTER, keyTuple } from "./arbbot.js";
@@ -44,6 +44,12 @@ export async function injectHeadline(b: any) {
 export async function approve(b: any) {
   const ticker = T(b.ticker);
   const hash = await approveHeld(tickerCfg(ticker), BigInt(b.txId));
+  return { ok: true, tx: hash, url: explorerTx(hash) };
+}
+
+export async function cancel(b: any) {
+  const ticker = T(b.ticker);
+  const hash = await cancelHeld(tickerCfg(ticker), BigInt(b.txId));
   return { ok: true, tx: hash, url: explorerTx(hash) };
 }
 

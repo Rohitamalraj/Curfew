@@ -29,7 +29,7 @@ if (cmd === "event") {
   console.log("approved", hash);
 } else if (cmd === "pending") {
   const lines = fs.readFileSync(path.join(DATA_DIR, "actions.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-  const approved = new Set(lines.filter((l) => l.action === "APPROVE_HELD").map((l) => `${l.ticker}:${l.txId}`));
+  const approved = new Set(lines.filter((l) => l.action === "APPROVE_HELD" || l.action === "CANCEL_HELD").map((l) => `${l.ticker}:${l.txId}`));
   for (const l of lines.filter((l) => l.status === "HELD" && !approved.has(`${l.ticker}:${l.txId}`))) console.log(l.ticker, "txId", l.txId, l.at, l.url);
 } else {
   console.log("usage: event|headline|approve|pending (see header)");

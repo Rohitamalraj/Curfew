@@ -92,9 +92,9 @@ export default function Judge() {
           </div>
         </Step>
 
-        <Step n={5} title="Approve a held redeploy" expect="Full-size redeploys wait in a Bloxchain time-lock until the owner approves." res={res.approve}>
+        <Step n={5} title="Approve or cancel a held redeploy" expect="Full-size redeploys wait in a Bloxchain time-lock until the owner approves them, or vetoes them with Cancel." res={res.approve}>
           {f?.pendingHeld.length
-            ? <div className="flex flex-wrap gap-2">{f.pendingHeld.map((p: any) => <B key={p.txId} step="approve" action="approve" body={{ txId: p.txId }} label={`Approve held tx #${p.txId}`} tone="pink" />)}</div>
+            ? <div className="flex flex-wrap gap-2">{f.pendingHeld.map((p: any) => <span key={p.txId} className="flex gap-2"><B step="approve" action="approve" body={{ txId: p.txId }} label={`Approve held tx #${p.txId}`} tone="pink" /><B step="approve" action="cancel" body={{ txId: p.txId }} label={`Cancel #${p.txId}`} /></span>)}</div>
             : <p className="text-[14px] text-muted">Nothing held for {t} right now. The agent files one after a small redeploy.</p>}
         </Step>
 

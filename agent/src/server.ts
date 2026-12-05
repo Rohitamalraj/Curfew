@@ -36,11 +36,11 @@ function serveStatic(p: string, res: http.ServerResponse): boolean {
 }
 
 const actions: Record<string, (b: any) => Promise<any>> = {
-  event: J.scheduleEvent, headline: J.injectHeadline, approve: J.approve, revoke: J.revoke, restore: J.restore,
+  event: J.scheduleEvent, headline: J.injectHeadline, approve: J.approve, cancel: J.cancel, revoke: J.revoke, restore: J.restore,
   "agent-edit-policy": J.agentEditsPolicy, "transfer-attempt": J.transferAttempt, trade: J.trade, baseline: J.baseline,
 };
 // Per-action cooldowns keep a public demo from being drained (seconds).
-const COOLDOWN: Record<string, number> = { trade: 20, revoke: 30, restore: 60, "agent-edit-policy": 20, "transfer-attempt": 20, event: 10, headline: 10, approve: 10, baseline: 10 };
+const COOLDOWN: Record<string, number> = { trade: 20, revoke: 30, restore: 60, "agent-edit-policy": 20, "transfer-attempt": 20, event: 10, headline: 10, approve: 10, cancel: 10, baseline: 10 };
 const lastAt: Record<string, number> = {};
 
 const json = (res: http.ServerResponse, code: number, body: unknown) => {

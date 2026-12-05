@@ -90,4 +90,15 @@ async function approveHeldRaw(c: TickerCfg, txId: bigint) {
   return res.hash;
 }
 
+/** Owner veto of a held request: Bloxchain cancels the time-locked tx; nothing executes. */
+export const cancelHeld = (c: TickerCfg, txId: bigint) => rhSerial(() => cancelHeldRaw(c, txId));
+async function cancelHeldRaw(c: TickerCfg, txId: bigint) {
+  const b = new Blox(c.account);
+  const metaTx = await b.signExisting("OWNER_SIGNER_PK", txId, GC.CANCEL_TIMELOCK_EXECUTION_META_SELECTOR as Hex, TxAction.SIGN_META_CANCEL);
+  const res = await b.gc("BROADCASTER_PK").cancelTimeLockExecutionWithMetaTx(metaTx, { from: broadcaster(), gas: 6_000_000n });
+  await b.waitInner(res.hash, `${c.ticker} cancel held ${txId}`);
+  logAction({ ticker: c.ticker, action: "CANCEL_HELD", status: "CANCELLED", txId: txId.toString(), source: "owner", tx: res.hash, url: explorerTx(res.hash), reason: "owner vetoed held redeploy" });
+  return res.hash;
+}
+
 const jsonable = (p: Plan) => JSON.parse(JSON.stringify(p, (_, v) => (typeof v === "bigint" ? v.toString() : v)));

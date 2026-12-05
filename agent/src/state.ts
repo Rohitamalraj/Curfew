@@ -104,7 +104,7 @@ export async function buildState(force = false) {
       nextEvent: nx ? { type: nx.type, time: nx.time, note: nx.note, severity: nx.severity } : null,
       actions: actions.filter((a) => a.ticker === T).slice(-40).reverse(),
       pendingHeld: (() => {
-        const approved = new Set(actions.filter((a) => a.action === "APPROVE_HELD").map((a) => `${a.txId}`));
+        const approved = new Set(actions.filter((a) => a.action === "APPROVE_HELD" || a.action === "CANCEL_HELD").map((a) => `${a.txId}`));
         return actions.filter((a) => a.ticker === T && a.status === "HELD" && a.txId && !approved.has(`${a.txId}`) && Date.now() - Date.parse(a.at) < 30 * 60_000).map((a) => ({ txId: a.txId, at: a.at, url: a.url, reason: a.reason }));
       })(),
     };
