@@ -22,15 +22,21 @@ export const robinhoodTestnet = defineChain({
   blockExplorers: { default: { name: "Blockscout", url: "https://explorer.testnet.chain.robinhood.com" } },
 });
 
+// Alchemy first; on 429/errors fall back to the chain's public RPC so a throttled key never stalls the agents.
+const rhTransport = () => fallback([
+  http(env("RPC_ROBINHOOD_TESTNET"), { retryCount: 2, retryDelay: 500 }),
+  http(process.env.RPC_ROBINHOOD_PUBLIC || "https://rpc.testnet.chain.robinhood.com", { retryCount: 5, retryDelay: 1000 }),
+]);
+
 export const rhPublic = createPublicClient({
   chain: robinhoodTestnet,
-  transport: fallback([http(env("RPC_ROBINHOOD_TESTNET"), { retryCount: 5 })]),
+  transport: rhTransport(),
 });
 
 export const key = (name: string) => privateKeyToAccount(env(name) as Hex);
 
 export const rhWallet = (name: string) =>
-  createWalletClient({ account: key(name), chain: robinhoodTestnet, transport: http(env("RPC_ROBINHOOD_TESTNET"), { retryCount: 5 }) });
+  createWalletClient({ account: key(name), chain: robinhoodTestnet, transport: rhTransport() });
 
 export const explorerTx = (h: string) => `https://explorer.testnet.chain.robinhood.com/tx/${h}`;
 

@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, createWalletClient, http, type Abi, type Address } from "viem";
+import { createPublicClient, createWalletClient, http, fallback, type Abi, type Address } from "viem";
 import { sepolia } from "viem/chains";
 import { key, env } from "../env.js";
 
@@ -29,8 +29,12 @@ export const erc20 = [
   { type: "function", name: "mint", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [], stateMutability: "nonpayable" },
 ] as const;
 
-export const sepPublic = createPublicClient({ chain: sepolia, transport: http(env("RPC_SEPOLIA"), { retryCount: 8, retryDelay: 1000 }) });
-export const sepWallet = (pk: string) => createWalletClient({ chain: sepolia, transport: http(env("RPC_SEPOLIA"), { retryCount: 8, retryDelay: 1000 }), account: key(pk) });
+const sepTransport = () => fallback([
+  http(env("RPC_SEPOLIA"), { retryCount: 2, retryDelay: 500 }),
+  http(process.env.RPC_SEPOLIA_PUBLIC || "https://ethereum-sepolia-rpc.publicnode.com", { retryCount: 5, retryDelay: 1000 }),
+]);
+export const sepPublic = createPublicClient({ chain: sepolia, transport: sepTransport() });
+export const sepWallet = (pk: string) => createWalletClient({ chain: sepolia, transport: sepTransport(), account: key(pk) });
 export const sepTx = (h: string) => `https://sepolia.etherscan.io/tx/${h}`;
 
 export async function send(pk: string, req: any) {
