@@ -29,8 +29,8 @@ export const erc20 = [
   { type: "function", name: "mint", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [], stateMutability: "nonpayable" },
 ] as const;
 
-export const sepPublic = createPublicClient({ chain: sepolia, transport: http(env("RPC_SEPOLIA"), { retryCount: 5 }) });
-export const sepWallet = (pk: string) => createWalletClient({ chain: sepolia, transport: http(env("RPC_SEPOLIA"), { retryCount: 5 }), account: key(pk) });
+export const sepPublic = createPublicClient({ chain: sepolia, transport: http(env("RPC_SEPOLIA"), { retryCount: 8, retryDelay: 1000 }) });
+export const sepWallet = (pk: string) => createWalletClient({ chain: sepolia, transport: http(env("RPC_SEPOLIA"), { retryCount: 8, retryDelay: 1000 }), account: key(pk) });
 export const sepTx = (h: string) => `https://sepolia.etherscan.io/tx/${h}`;
 
 export async function send(pk: string, req: any) {
