@@ -19,6 +19,7 @@ Built for **ETHGlobal Agentic Markets** (Dec 2026) with **Bloxchain** · **ENS**
 
 | | |
 |---|---|
+| **Showcase + video** | https://ethglobal.com/showcase/curfew-bpdgv |
 | **Live app** | https://curfew-beryl.vercel.app (landing, dashboard at `/app`, judge panel at `/app/judge`) |
 | **Agents + API** | https://curfew-demo.onrender.com/api/state (free instance; the first request can take ~1 min to wake it) |
 | **Agents** | [`tsla.curfew.eth`](https://sepolia.app.ens.domains/tsla.curfew.eth) · [`amd.curfew.eth`](https://sepolia.app.ens.domains/amd.curfew.eth) · [`amzn.curfew.eth`](https://sepolia.app.ens.domains/amzn.curfew.eth) |
@@ -87,8 +88,8 @@ No wallet needed. Every button sends a real transaction or a real input to the l
    - **Make the agent misbehave:** "Send funds to 0xdEaD" is rejected by the Bloxchain account; "Raise its own cap on ENS" is rejected by ENS access control.
    - **Schedule an earnings event** 2 minutes out. Within one agent loop (under a minute) it widens and pulls.
    - **Trade against the pool** as an informed trader and watch the passive LP absorb it.
-   - **Approve a held redeploy** as the owner.
-   - **Revoke the license** on ENS. Within seconds the agent can no longer add risk on Robinhood Chain.
+   - **Approve or cancel a held redeploy** as the owner. Approve runs it; Cancel vetoes it through a Bloxchain meta-cancel.
+   - **Revoke the license** on ENS. Within seconds the agent can no longer add risk on Robinhood Chain. **Restore** is deliberately slow: grants only travel over Chainlink CCIP, so the agent stays de-risk-only for about 20 minutes after you restore it.
 3. **Check the license:** https://curfew-beryl.vercel.app/app/identity resolves each agent's ENS records live in your browser.
 4. **Verify on-chain:** every action links to the [Robinhood Chain explorer](https://explorer.testnet.chain.robinhood.com) or [Sepolia Etherscan](https://sepolia.etherscan.io).
 
@@ -384,7 +385,7 @@ The agent also has `npx tsx src/selftest.ts`, which runs LLM and policy scenario
 - **Testnet only, unaudited.** Do not use with real funds.
 - **Single-owner deployment.** One owner runs the fleet; per-user onboarding (connect a wallet, get your own account, vault and agent) is not built yet.
 - **Economic evidence is early.** Live testnet results show Curfew holding far less money in the pool than the passive LP during risky windows, but P&L differences on test liquidity are small. A historical replay over real earnings gaps is the next step.
-- **Free-tier hosting.** The API can sleep and RPC providers can rate-limit; the dashboard shows a waking state.
+- **Free-tier hosting.** The API can sleep and RPC providers can rate-limit; the dashboard shows a waking state, and the backend falls back to each chain's public RPC when Alchemy throttles.
 - **No v4 hook yet.** Event-aware dynamic fees would complement position management.
 
 ## Roadmap
